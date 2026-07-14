@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Register | Ride Mitra</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header id="header-container"></header>
+
+    <main class="container">
+        <div class="auth-container">
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Login</div>
+                <div class="auth-tab" id="tab-register" onclick="switchTab('register')">Register</div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" style="display: flex; flex-direction: column; gap: 15px;">
+                <div class="auth-form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" placeholder="renter@example.com" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                
+                <!-- <div style="font-size: 13px; color: var(--text-muted); margin-top: -5px;">
+                    Demo Logins: 
+                    <br>• Renter: <code>renter@example.com</code> / <code>password</code>
+                    <br>• Owner: <code>owner@example.com</code> / <code>password</code>
+                    <br>• Admin: <code>admin@example.com</code> / <code>password</code>
+                </div> -->
+                
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-submit-btn">Sign In</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="form-register" style="display: none; flex-direction: column; gap: 15px;">
+                <div class="auth-form-group">
+                    <label for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" placeholder="Rohan Sharma" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="reg-email">Email Address</label>
+                    <input type="email" id="reg-email" placeholder="rohan@example.com" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="reg-phone">Phone Number</label>
+                    <input type="tel" id="reg-phone" placeholder="+977-98XXXXXXXX" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="reg-role">Account Type</label>
+                    <select id="reg-role" required>
+                        <option value="renter">Renter (Book vehicles)</option>
+                        <option value="owner">Owner (List & rent vehicles)</option>
+                    </select>
+                </div>
+                <div class="auth-form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" placeholder="Min 6 characters" minlength="6" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="reg-submit-btn">Create Account</button>
+            </form>
+        </div>
+    </main>
+
+    <footer id="footer-container"></footer>
+
+    <script type="module" src="js/main.js"></script>
+    <script type="module">
+        import API from './js/api.js';
+        import Auth from './js/auth.js';
+        import { showToast } from './js/main.js';
+
+        // Direct bypass if already authenticated
+        Auth.redirectIfLoggedIn();
+
+        // Check query parameters to activate tab/role
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('tab') === 'register') {
+            switchTab('register');
+        }
+        if (urlParams.get('role')) {
+            const roleSel = document.getElementById('reg-role');
+            if (roleSel) roleSel.value = urlParams.get('role');
+        }
+
+        window.switchTab = (tab) => {
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const formLogin = document.getElementById('form-login');
+            const formRegister = document.getElementById('form-register');
+
+            if (tab === 'login') {
+                tabLogin.classList.add('active');
+                tabRegister.classList.remove('active');
+                formLogin.style.display = 'flex';
+                formRegister.style.display = 'none';
+            } else {
+                tabRegister.classList.add('active');
+                tabLogin.classList.remove('active');
+                formRegister.style.display = 'flex';
+                formLogin.style.display = 'none';
+            }
+        };
+
+        // Handle Login Submission
+        document.getElementById('form-login').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const submitBtn = document.getElementById('login-submit-btn');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Authenticating...';
+
+            try {
+                const data = await API.login(email, password);
+                Auth.setCurrentUser(data.user);
+                showToast(data.message, 'success');
+                
+                // Redirect logic
+                setTimeout(() => {
+                    const redirectUrl = urlParams.get('redirect');
+                    if (redirectUrl) {
+                        window.location.href = decodeURIComponent(redirectUrl);
+                    } else {
+                        Auth.redirectIfLoggedIn();
+                    }
+                }, 1000);
+
+            } catch (err) {
+                showToast(err.message || 'Login failed', 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Sign In';
+            }
+        });
+
+        // Handle Registration Submission
+        document.getElementById('form-register').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const phone = document.getElementById('reg-phone').value;
+            const role = document.getElementById('reg-role').value;
+            const password = document.getElementById('reg-password').value;
+            const submitBtn = document.getElementById('reg-submit-btn');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating Account...';
+
+            try {
+                const data = await API.register(name, email, password, role, phone);
+                showToast(data.message + '. Automatically signing you in...', 'success');
+                
+                // Auto-login registered user
+                const loginData = await API.login(email, password);
+                Auth.setCurrentUser(loginData.user);
+                
+                setTimeout(() => {
+                    Auth.redirectIfLoggedIn();
+                }, 1200);
+
+            } catch (err) {
+                showToast(err.message || 'Registration failed', 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Create Account';
+            }
+        });
+    </script>
+</body>
+</html>

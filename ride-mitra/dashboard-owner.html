@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard | Ride Mitra</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header id="header-container"></header>
+
+    <main class="container dashboard-container">
+        
+        <!-- Sidebar -->
+        <aside class="dash-sidebar">
+            <div class="dash-profile">
+                <img id="owner-avatar-img" src="" alt="Avatar" class="dash-profile-img">
+                <div id="owner-name-txt" class="dash-profile-name">Loading...</div>
+                <div class="dash-profile-role">Owner</div>
+            </div>
+            
+            <ul class="dash-menu">
+                <li class="dash-menu-item active" id="menu-vehicles"><a href="#" onclick="switchDashTab('vehicles')">🚗 My Vehicles</a></li>
+                <li class="dash-menu-item" id="menu-reservations"><a href="#" onclick="switchDashTab('reservations')">📋 Booking Requests</a></li>
+                <li class="dash-menu-item" id="menu-rentals"><a href="#" onclick="switchDashTab('rentals')">📅 My Rentals</a></li>
+                <li class="dash-menu-item" id="menu-wishlist"><a href="#" onclick="switchDashTab('wishlist')">❤️ My Wishlist</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Dashboard Panel -->
+        <section class="dash-content">
+            
+            <!-- Statistics Card Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-card-label">Owner Earnings</span>
+                    <span class="stat-card-val" id="earnings-badge">Rs. 0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card-label">Vehicles Listed</span>
+                    <span class="stat-card-val" id="vehicles-count-badge">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card-label">Total Reservations</span>
+                    <span class="stat-card-val" id="reservations-count-badge">0</span>
+                </div>
+            </div>
+
+            <!-- Vehicles Tab -->
+            <div id="tab-content-vehicles">
+                <div class="dash-header">
+                    <h2>My Vehicles</h2>
+                    <button class="btn btn-primary" onclick="openAddVehicleModal()">+ Add New Vehicle</button>
+                </div>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Vehicle Details</th>
+                                <th>Location</th>
+                                <th>Price per Day</th>
+                                <th>Rating</th>
+                                <th>Availability</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vehicles-table-body">
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--text-muted);">Fetching vehicles...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reservations Tab -->
+            <div id="tab-content-reservations" style="display: none;">
+                <div class="dash-header">
+                    <h2>Booking Requests</h2>
+                    <p style="color: var(--text-muted); font-size: 14px;">Manage renter booking reservations</p>
+                </div>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Renter</th>
+                                <th>Vehicle</th>
+                                <th>Rental Period</th>
+                                <th>Total Price</th>
+                                <th>Status</th>
+                                <th>Payment</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reservations-table-body">
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted);">Fetching requests...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Rentals Tab -->
+            <div id="tab-content-rentals" style="display: none;">
+                <div class="dash-header">
+                    <h2>My Rentals</h2>
+                    <p style="color: var(--text-muted); font-size: 14px;">Track and manage bookings you've rented from other owners</p>
+                </div>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Vehicle Details</th>
+                                <th>Trip Dates</th>
+                                <th>Total Cost</th>
+                                <th>Status</th>
+                                <th>Payment</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rentals-table-body">
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--text-muted);">Fetching rentals...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Wishlist Tab -->
+            <div id="tab-content-wishlist" style="display: none;">
+                <div class="dash-header">
+                    <h2>My Wishlist</h2>
+                    <p style="color: var(--text-muted); font-size: 14px;">Vehicles you saved for future bookings</p>
+                </div>
+                
+                <div class="grid-3" id="wishlist-grid">
+                    <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Fetching wishlist...</div>
+                </div>
+            </div>
+            
+        </section>
+        
+    </main>
+
+    <!-- Add Vehicle Modal -->
+    <div class="modal-overlay" id="add-vehicle-modal">
+        <div class="modal-box" style="max-width: 600px;">
+            <span class="modal-close" onclick="closeAddVehicleModal()">&times;</span>
+            <h3 style="margin-bottom: 20px; text-align: center;">List a New Vehicle</h3>
+            
+            <form id="add-vehicle-form" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="auth-form-group" style="grid-column: 1/-1;">
+                    <label for="veh-name">Vehicle Name (Brand + Model)</label>
+                    <input type="text" id="veh-name" placeholder="Hyundai Grand i10 Aura" required>
+                </div>
+                
+                <div class="auth-form-group">
+                    <label for="veh-brand">Brand Name</label>
+                    <input type="text" id="veh-brand" placeholder="Hyundai" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="veh-type">Vehicle Type</label>
+                    <select id="veh-type" required>
+                        <option value="car">Car</option>
+                        <option value="bike">Bike</option>
+                        <option value="scooter">Scooter</option>
+                    </select>
+                </div>
+                
+                <div class="auth-form-group">
+                    <label for="veh-price">Price Per Day (Rs.)</label>
+                    <input type="number" id="veh-price" placeholder="4000" min="1" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="veh-location">Location City</label>
+                    <select id="veh-location" required>
+                        <option value="Kathmandu">Kathmandu</option>
+                        <option value="Pokhara">Pokhara</option>
+                        <option value="Lalitpur">Lalitpur</option>
+                    </select>
+                </div>
+
+                <div class="auth-form-group" style="grid-column: 1/-1;">
+                    <label for="veh-image">Image URL</label>
+                    <input type="url" id="veh-image" placeholder="https://images.unsplash.com/..." title="Optional: Provide custom image URL">
+                </div>
+
+                <div class="auth-form-group" style="grid-column: 1/-1;">
+                    <label for="veh-desc">Description</label>
+                    <textarea id="veh-desc" placeholder="Write details about your vehicle condition, mileage, pick up policies, etc." style="width: 100%; min-height: 80px; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); background-color: var(--bg-main); color: var(--text-main); font-family: inherit;" required></textarea>
+                </div>
+
+                <!-- Specifications Sub-group -->
+                <div style="grid-column: 1/-1; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 5px;">
+                    <h4 style="margin-bottom: 10px;">Specifications</h4>
+                </div>
+
+                <div class="auth-form-group">
+                    <label for="spec-engine-in">Engine Capacity</label>
+                    <input type="text" id="spec-engine-in" placeholder="1197 cc / 200 cc" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="spec-fuel-in">Fuel Type</label>
+                    <select id="spec-fuel-in" required>
+                        <option value="Petrol">Petrol</option>
+                        <option value="Diesel">Diesel</option>
+                        <option value="Electric">Electric</option>
+                    </select>
+                </div>
+                <div class="auth-form-group">
+                    <label for="spec-mileage-in">Mileage / Range</label>
+                    <input type="text" id="spec-mileage-in" placeholder="18 km/l or 350 km range" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="spec-trans-in">Transmission</label>
+                    <select id="spec-trans-in" required>
+                        <option value="Manual">Manual</option>
+                        <option value="Automatic">Automatic</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" style="grid-column: 1/-1; margin-top: 10px;" id="add-submit-btn">Publish Listing</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Vehicle Modal -->
+    <div class="modal-overlay" id="edit-vehicle-modal">
+        <div class="modal-box" style="max-width: 600px;">
+            <span class="modal-close" onclick="closeEditVehicleModal()">&times;</span>
+            <h3 style="margin-bottom: 20px; text-align: center;">Edit Vehicle Listing</h3>
+            
+            <form id="edit-vehicle-form" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <input type="hidden" id="edit-veh-id">
+                
+                <div class="auth-form-group" style="grid-column: 1/-1;">
+                    <label for="edit-veh-name">Vehicle Name (Brand + Model)</label>
+                    <input type="text" id="edit-veh-name" required>
+                </div>
+                
+                <div class="auth-form-group">
+                    <label for="edit-veh-brand">Brand Name</label>
+                    <input type="text" id="edit-veh-brand" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="edit-veh-type">Vehicle Type</label>
+                    <select id="edit-veh-type" required>
+                        <option value="car">Car</option>
+                        <option value="bike">Bike</option>
+                        <option value="scooter">Scooter</option>
+                    </select>
+                </div>
+                
+                <div class="auth-form-group">
+                    <label for="edit-veh-price">Price Per Day (Rs.)</label>
+                    <input type="number" id="edit-veh-price" min="1" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="edit-veh-location">Location City</label>
+                    <select id="edit-veh-location" required>
+                        <option value="Kathmandu">Kathmandu</option>
+                        <option value="Pokhara">Pokhara</option>
+                        <option value="Lalitpur">Lalitpur</option>
+                    </select>
+                </div>
+
+                <div class="auth-form-group" style="grid-column: 1/-1;">
+                    <label for="edit-veh-image">Image URL</label>
+                    <input type="url" id="edit-veh-image" required>
+                </div>
+
+                <div class="auth-form-group" style="grid-column: 1/-1;">
+                    <label for="edit-veh-desc">Description</label>
+                    <textarea id="edit-veh-desc" style="width: 100%; min-height: 80px; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); background-color: var(--bg-main); color: var(--text-main); font-family: inherit;" required></textarea>
+                </div>
+
+                <!-- Specifications Sub-group -->
+                <div style="grid-column: 1/-1; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 5px;">
+                    <h4 style="margin-bottom: 10px;">Specifications</h4>
+                </div>
+
+                <div class="auth-form-group">
+                    <label for="edit-spec-engine-in">Engine Capacity</label>
+                    <input type="text" id="edit-spec-engine-in" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="edit-spec-fuel-in">Fuel Type</label>
+                    <select id="edit-spec-fuel-in" required>
+                        <option value="Petrol">Petrol</option>
+                        <option value="Diesel">Diesel</option>
+                        <option value="Electric">Electric</option>
+                    </select>
+                </div>
+                <div class="auth-form-group">
+                    <label for="edit-spec-mileage-in">Mileage / Range</label>
+                    <input type="text" id="edit-spec-mileage-in" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="edit-spec-trans-in">Transmission</label>
+                    <select id="edit-spec-trans-in" required>
+                        <option value="Manual">Manual</option>
+                        <option value="Automatic">Automatic</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" style="grid-column: 1/-1; margin-top: 10px;" id="edit-submit-btn">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment simulation overlay (for unpaid bookings) -->
+    <div class="modal-overlay" id="dash-payment-modal">
+        <div class="modal-box">
+            <span class="modal-close" onclick="closePaymentModal()">&times;</span>
+            <h3 style="margin-bottom: 15px; text-align: center;">Pending Booking Payment</h3>
+            <div id="dash-pay-details" style="background-color: var(--bg-main); padding: 15px; border-radius: var(--radius-md); margin-bottom: 20px; font-size: 14px;"></div>
+            
+            <form id="dash-pay-form" style="display: flex; flex-direction: column; gap: 15px;">
+                <div class="auth-form-group">
+                    <label>Choose Payment Gateway</label>
+                    <div style="display: flex; gap: 15px; margin-top: 5px;">
+                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; background: var(--bg-main); border: 1px solid var(--border); padding: 10px; border-radius: var(--radius-md); flex: 1; justify-content: center;">
+                            <input type="radio" name="dash-gateway" value="esewa" checked>
+                            <span style="color: #60bb46; font-weight: 700;">eSewa</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="auth-form-group">
+                    <label>Gateway Phone Number</label>
+                    <input type="tel" id="dash-pay-phone" placeholder="98XXXXXXXX" required>
+                </div>
+                <div class="auth-form-group">
+                    <label>Gateway PIN</label>
+                    <input type="password" id="dash-pay-pin" placeholder="••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="dash-pay-submit-btn">Authorize Payment</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Write Review Modal -->
+    <div class="modal-overlay" id="review-modal">
+        <div class="modal-box">
+            <span class="modal-close" onclick="closeReviewModal()">&times;</span>
+            <h3 style="margin-bottom: 15px; text-align: center;">Leave a Review</h3>
+            
+            <form id="review-form" style="display: flex; flex-direction: column; gap: 15px;">
+                <div class="auth-form-group">
+                    <label for="review-rating">Rating (Stars)</label>
+                    <select id="review-rating" required style="width: 100%;">
+                        <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
+                        <option value="4">⭐⭐⭐⭐ (4 - Good)</option>
+                        <option value="3">⭐⭐⭐ (3 - Average)</option>
+                        <option value="2">⭐⭐ (2 - Poor)</option>
+                        <option value="1">⭐ (1 - Terrible)</option>
+                    </select>
+                </div>
+                <div class="auth-form-group">
+                    <label for="review-comment">Review Comments</label>
+                    <textarea id="review-comment" placeholder="Describe your experience with this vehicle and owner..." style="width: 100%; min-height: 100px; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); background-color: var(--bg-main); color: var(--text-main); font-family: inherit;" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="review-submit-btn">Submit Feedback</button>
+            </form>
+        </div>
+    </div>
+
+    <footer id="footer-container"></footer>
+
+    <script type="module" src="js/main.js"></script>
+    <script type="module">
+        import API from './js/api.js';
+        import Auth from './js/auth.js';
+        import { showToast } from './js/main.js';
+
+        // Shield owner access
+        Auth.protectRoute(['owner']);
+
+        const user = Auth.getCurrentUser();
+        document.getElementById('owner-avatar-img').src = user.avatar;
+        document.getElementById('owner-name-txt').textContent = user.name;
+
+        // Modals initializers
+        window.openAddVehicleModal = () => document.getElementById('add-vehicle-modal').classList.add('active');
+        window.closeAddVehicleModal = () => document.getElementById('add-vehicle-modal').classList.remove('active');
+        
+        window.openEditVehicleModal = () => document.getElementById('edit-vehicle-modal').classList.add('active');
+        window.closeEditVehicleModal = () => document.getElementById('edit-vehicle-modal').classList.remove('active');
+
+        window.openPaymentModal = () => document.getElementById('dash-payment-modal').classList.add('active');
+        window.closePaymentModal = () => document.getElementById('dash-payment-modal').classList.remove('active');
+        
+        window.openReviewModal = () => document.getElementById('review-modal').classList.add('active');
+        window.closeReviewModal = () => document.getElementById('review-modal').classList.remove('active');
+
+        let activePayBooking = null;
+        let activeReviewVehicleId = null;
+
+        window.switchDashTab = (tab) => {
+            const menus = ['vehicles', 'reservations', 'rentals', 'wishlist'];
+            menus.forEach(m => {
+                const menuItem = document.getElementById(`menu-${m}`);
+                const contentDiv = document.getElementById(`tab-content-${m}`);
+                if (m === tab) {
+                    menuItem.classList.add('active');
+                    contentDiv.style.display = 'block';
+                } else {
+                    menuItem.classList.remove('active');
+                    contentDiv.style.display = 'none';
+                }
+            });
+
+            if (tab === 'vehicles') {
+                loadVehicles();
+            } else if (tab === 'reservations') {
+                loadReservations();
+            } else if (tab === 'rentals') {
+                loadRentals();
+            } else if (tab === 'wishlist') {
+                loadWishlist();
+            }
+        };
+
+        // Render Stats counter
+        async function renderStats() {
+            try {
+                // Refresh local user to update earnings count
+                const usersList = await API.getAdminData(); // owners can read stats via dashboard bookings
+                const updatedMe = usersList.users.find(u => u.id === user.id);
+                if (updatedMe) {
+                    Auth.setCurrentUser(updatedMe);
+                    document.getElementById('earnings-badge').textContent = `Rs. ${updatedMe.earnings.toLocaleString()}`;
+                }
+                
+                const vehicles = await API.getVehicles({ ownerId: user.id });
+                document.getElementById('vehicles-count-badge').textContent = vehicles.length;
+                
+                const reservations = await API.getBookings({ ownerId: user.id });
+                document.getElementById('reservations-count-badge').textContent = reservations.length;
+            } catch(e) {
+                console.error('Stats rendering error', e);
+            }
+        }
+
+        // Load Vehicles Panel
+        async function loadVehicles() {
+            const tbody = document.getElementById('vehicles-table-body');
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Loading listed vehicles...</td></tr>`;
+            
+            try {
+                const vehicles = await API.getVehicles({ ownerId: user.id });
+                renderStats();
+
+                if (vehicles.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 40px 0;">You haven't listed any vehicle yet. click Add New Vehicle to begin!</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                vehicles.forEach(v => {
+                    const tr = document.createElement('tr');
+                    
+                    tr.innerHTML = `
+                        <td>
+                            <div style="display:flex; align-items:center; gap: 10px;">
+                                <img src="${v.image}" style="width: 50px; height: 35px; border-radius:4px; object-fit:cover;">
+                                <div>
+                                    <div style="font-weight: 600;">${v.name}</div>
+                                    <div style="font-size: 11px; color: var(--text-muted);">${v.brand} (${v.type})</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>📍 ${v.location}</td>
+                        <td style="font-weight:700;">Rs. ${v.pricePerDay}</td>
+                        <td style="color:var(--accent); font-weight:700;">⭐ ${v.rating.toFixed(1)}</td>
+                        <td>
+                            <span class="status-pill ${v.available ? 'available' : 'unavailable'}">
+                                ${v.available ? 'Available' : 'Unavailable'}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 6px; align-items: center;">
+                                <button class="btn btn-secondary btn-sm toggle-av-btn" data-id="${v.id}" data-state="${v.available}">
+                                    Toggle
+                                </button>
+                                <button class="btn btn-primary btn-sm edit-veh-btn" data-id="${v.id}" style="background-color: var(--accent); border-color: var(--accent); box-shadow: none;">
+                                    Edit
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Attach toggle click handler
+                tbody.querySelectorAll('.toggle-av-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const id = btn.dataset.id;
+                        const currentState = btn.dataset.state === 'true';
+                        
+                        btn.disabled = true;
+                        try {
+                            await API.updateVehicle(id, { available: !currentState });
+                            showToast('Listing state updated successfully', 'success');
+                            loadVehicles();
+                        } catch(err) {
+                            showToast('Toggle failed', 'error');
+                            btn.disabled = false;
+                        }
+                    });
+                });
+
+                // Attach edit click handler
+                tbody.querySelectorAll('.edit-veh-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const id = btn.dataset.id;
+                        btn.disabled = true;
+                        try {
+                            const vehicle = await API.getVehicleById(id);
+                            
+                            // Populate edit modal fields
+                            document.getElementById('edit-veh-id').value = vehicle.id;
+                            document.getElementById('edit-veh-name').value = vehicle.name;
+                            document.getElementById('edit-veh-brand').value = vehicle.brand;
+                            document.getElementById('edit-veh-type').value = vehicle.type;
+                            document.getElementById('edit-veh-price').value = vehicle.pricePerDay;
+                            document.getElementById('edit-veh-location').value = vehicle.location;
+                            document.getElementById('edit-veh-image').value = vehicle.image;
+                            document.getElementById('edit-veh-desc').value = vehicle.description;
+                            
+                            document.getElementById('edit-spec-engine-in').value = vehicle.specifications.engine || '';
+                            document.getElementById('edit-spec-fuel-in').value = vehicle.specifications.fuel || 'Petrol';
+                            document.getElementById('edit-spec-mileage-in').value = vehicle.specifications.mileage || '';
+                            document.getElementById('edit-spec-trans-in').value = vehicle.specifications.transmission || 'Manual';
+                            
+                            // Open modal
+                            window.openEditVehicleModal();
+                        } catch(err) {
+                            showToast('Failed to fetch listing details', 'error');
+                        } finally {
+                            btn.disabled = false;
+                        }
+                    });
+                });
+
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger);">Failed to load vehicles from database.</td></tr>`;
+            }
+        }
+
+        // Add Vehicle Form Submission
+        document.getElementById('add-vehicle-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('add-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Publishing to Marketplace...';
+            
+            const payload = {
+                ownerId: user.id,
+                name: document.getElementById('veh-name').value,
+                brand: document.getElementById('veh-brand').value,
+                type: document.getElementById('veh-type').value,
+                pricePerDay: parseFloat(document.getElementById('veh-price').value),
+                location: document.getElementById('veh-location').value,
+                image: document.getElementById('veh-image').value,
+                description: document.getElementById('veh-desc').value,
+                specifications: {
+                    engine: document.getElementById('spec-engine-in').value,
+                    fuel: document.getElementById('spec-fuel-in').value,
+                    mileage: document.getElementById('spec-mileage-in').value,
+                    transmission: document.getElementById('spec-trans-in').value
+                }
+            };
+
+            try {
+                await API.addVehicle(payload);
+                showToast('Vehicle listed on Ride Mitra marketplace!', 'success');
+                
+                // Clear fields
+                document.getElementById('add-vehicle-form').reset();
+                closeAddVehicleModal();
+                loadVehicles();
+            } catch (err) {
+                showToast(err.message || 'Listing failed', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Publish Listing';
+            }
+        });
+
+        // Edit Vehicle Form Submission
+        document.getElementById('edit-vehicle-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const vehicleId = document.getElementById('edit-veh-id').value;
+            const submitBtn = document.getElementById('edit-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Saving Changes...';
+            
+            const payload = {
+                name: document.getElementById('edit-veh-name').value,
+                brand: document.getElementById('edit-veh-brand').value,
+                type: document.getElementById('edit-veh-type').value,
+                pricePerDay: parseFloat(document.getElementById('edit-veh-price').value),
+                location: document.getElementById('edit-veh-location').value,
+                image: document.getElementById('edit-veh-image').value,
+                description: document.getElementById('edit-veh-desc').value,
+                specifications: {
+                    engine: document.getElementById('edit-spec-engine-in').value,
+                    fuel: document.getElementById('edit-spec-fuel-in').value,
+                    mileage: document.getElementById('edit-spec-mileage-in').value,
+                    transmission: document.getElementById('edit-spec-trans-in').value
+                }
+            };
+
+            try {
+                await API.updateVehicle(vehicleId, payload);
+                showToast('Vehicle listing updated successfully!', 'success');
+                closeEditVehicleModal();
+                loadVehicles();
+            } catch (err) {
+                showToast(err.message || 'Update failed', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Save Changes';
+            }
+        });
+
+        // Load Booking Requests
+        async function loadReservations() {
+            const tbody = document.getElementById('reservations-table-body');
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>`;
+
+            try {
+                const bookings = await API.getBookings({ ownerId: user.id });
+                renderStats();
+
+                if (bookings.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 40px 0;">No booking requests have been received for your vehicles yet.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                bookings.forEach(b => {
+                    const tr = document.createElement('tr');
+                    
+                    let statusClass = 'pending';
+                    if (b.status === 'approved') statusClass = 'available';
+                    if (b.status === 'completed') statusClass = 'secondary';
+                    if (b.status === 'cancelled') statusClass = 'unavailable';
+                    
+                    let payClass = 'unavailable';
+                    if (b.paymentStatus === 'paid') payClass = 'available';
+
+                    // Booking action commands
+                    let actionsHtml = `<div style="display: flex; flex-direction: column; gap: 4px; align-items: stretch; max-width: 120px;">`;
+                    if (b.status === 'pending') {
+                        actionsHtml += `
+                            <button class="btn btn-primary btn-sm approve-btn" data-id="${b.id}" style="padding: 4px 8px;">Approve</button>
+                            <button class="btn btn-danger btn-sm cancel-btn" data-id="${b.id}" style="padding: 4px 8px;">Reject</button>
+                        `;
+                    } else if (b.status === 'approved' && b.paymentStatus === 'paid') {
+                        actionsHtml += `<button class="btn btn-secondary btn-sm complete-btn" data-id="${b.id}" style="padding: 4px 8px;">Complete</button>`;
+                    } else {
+                        actionsHtml += `<span style="color:var(--text-muted); font-size:12px; margin-bottom: 2px; text-align: center;">Closed</span>`;
+                    }
+                    actionsHtml += `
+                        <a href="booking-details.html?id=${b.id}" class="btn btn-secondary btn-sm" style="padding: 4px 8px; text-align: center; text-decoration: none; display: block;">View Details</a>
+                    </div>`;
+
+                    tr.innerHTML = `
+                        <td>
+                            <div style="font-weight: 600;">${b.renterName}</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">${b.renterPhone}</div>
+                        </td>
+                        <td>
+                            <div style="font-weight: 600;">${b.vehicleName}</div>
+                        </td>
+                        <td>
+                            <div style="font-size: 13px;">${b.startDate}</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">to ${b.endDate}</div>
+                        </td>
+                        <td style="font-weight:700; color: var(--primary);">Rs. ${b.totalPrice}</td>
+                        <td><span class="status-pill ${statusClass}">${b.status.toUpperCase()}</span></td>
+                        <td><span class="status-pill ${payClass}">${b.paymentStatus.toUpperCase()}</span></td>
+                        <td>${actionsHtml}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Attach handlers
+                tbody.querySelectorAll('.approve-btn').forEach(btn => {
+                    btn.addEventListener('click', () => updateBookingStatus(btn.dataset.id, 'approved'));
+                });
+                tbody.querySelectorAll('.cancel-btn').forEach(btn => {
+                    btn.addEventListener('click', () => updateBookingStatus(btn.dataset.id, 'cancelled'));
+                });
+                tbody.querySelectorAll('.complete-btn').forEach(btn => {
+                    btn.addEventListener('click', () => updateBookingStatus(btn.dataset.id, 'completed'));
+                });
+
+            } catch(err) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--danger);">Failed to load bookings from API.</td></tr>`;
+            }
+        }
+
+        async function updateBookingStatus(bookingId, newStatus) {
+            try {
+                await API.updateBooking(bookingId, { status: newStatus });
+                showToast(`Booking marked as ${newStatus} successfully!`, 'success');
+                loadReservations();
+            } catch(err) {
+                showToast(err.message || 'Status update failed', 'error');
+            }
+        }
+
+        // Load Rentals Tab (Owner acting as Renter)
+        async function loadRentals() {
+            const tbody = document.getElementById('rentals-table-body');
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Fetching rentals...</td></tr>`;
+
+            try {
+                const bookings = await API.getBookings({ renterId: user.id });
+                if (bookings.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 40px 0;">You haven't rented any vehicles yet.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                bookings.forEach(b => {
+                    const tr = document.createElement('tr');
+                    
+                    let statusClass = 'pending';
+                    if (b.status === 'approved') statusClass = 'available';
+                    if (b.status === 'completed') statusClass = 'secondary';
+                    if (b.status === 'cancelled') statusClass = 'unavailable';
+
+                    let payClass = 'unavailable';
+                    if (b.paymentStatus === 'paid') payClass = 'available';
+
+                    // Actions block
+                    let actionBtn = '';
+                    if (b.status === 'pending' && b.paymentStatus === 'pending') {
+                        actionBtn = `<button class="btn btn-primary btn-sm pay-now-btn" data-id="${b.id}" data-price="${b.totalPrice}" data-veh="${b.vehicleName}" style="padding: 4px 8px;">Pay Now</button>`;
+                    } else if (b.status === 'completed') {
+                        actionBtn = `<button class="btn btn-secondary btn-sm review-now-btn" data-vehicle="${b.vehicleId}" style="padding: 4px 8px;">Leave Review</button>`;
+                    } else {
+                        actionBtn = `<span style="font-size:12px; color:var(--text-muted);">No actions</span>`;
+                    }
+
+                    tr.innerHTML = `
+                        <td>
+                            <div style="font-weight: 600;">${b.vehicleName}</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">${b.vehicleBrand}</div>
+                        </td>
+                        <td>
+                            <div style="font-size: 13px;">${b.startDate}</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">to ${b.endDate}</div>
+                        </td>
+                        <td style="font-weight:700; color:var(--primary);">Rs. ${b.totalPrice}</td>
+                        <td><span class="status-pill ${statusClass}">${b.status.toUpperCase()}</span></td>
+                        <td><span class="status-pill ${payClass}">${b.paymentStatus.toUpperCase()}</span></td>
+                        <td>${actionBtn}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Attach Pay Now listeners
+                tbody.querySelectorAll('.pay-now-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activePayBooking = {
+                            id: btn.dataset.id,
+                            price: btn.dataset.price,
+                            veh: btn.dataset.veh
+                        };
+                        document.getElementById('dash-pay-details').innerHTML = `
+                            <strong>Vehicle:</strong> ${activePayBooking.veh}<br>
+                            <strong>Amount Due:</strong> Rs. ${parseInt(activePayBooking.price).toLocaleString()}
+                        `;
+                        window.openPaymentModal();
+                    });
+                });
+
+                // Attach Review Now listeners
+                tbody.querySelectorAll('.review-now-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activeReviewVehicleId = btn.dataset.vehicle;
+                        window.openReviewModal();
+                    });
+                });
+
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger);">Failed to load bookings from API.</td></tr>`;
+            }
+        }
+
+        // Load Wishlist Tab (Owner acting as Renter)
+        async function loadWishlist() {
+            const grid = document.getElementById('wishlist-grid');
+            grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Fetching wishlist...</div>`;
+
+            try {
+                const vehicles = await API.getWishlist(user.id);
+                if (vehicles.length === 0) {
+                    grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px 0;">Your wishlist is empty. Browse and save vehicles!</div>`;
+                    return;
+                }
+
+                grid.innerHTML = '';
+                vehicles.forEach(v => {
+                    const card = document.createElement('div');
+                    card.className = 'vehicle-card';
+                    card.innerHTML = `
+                        <div class="vehicle-img-wrapper">
+                            <img class="vehicle-img" src="${v.image}" alt="${v.name}">
+                            <button class="wishlist-btn active" data-id="${v.id}">❤️</button>
+                        </div>
+                        <div class="vehicle-info">
+                            <span class="vehicle-type-badge">${v.type}</span>
+                            <h3 class="vehicle-title">${v.name}</h3>
+                            <div class="vehicle-rating">⭐ ${v.rating.toFixed(1)}</div>
+                            <div class="vehicle-specs">
+                                <div class="spec-item">⛽ ${v.specifications.fuel}</div>
+                                <div class="spec-item">📍 ${v.location}</div>
+                            </div>
+                            <div class="vehicle-footer">
+                                <div class="vehicle-price"><strong>Rs. ${v.pricePerDay}</strong>/day</div>
+                                <a href="details.html?id=${v.id}" class="btn btn-primary btn-sm">Book</a>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                // Attach wishlist toggle listeners
+                grid.querySelectorAll('.wishlist-btn').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        e.preventDefault();
+                        const id = btn.dataset.id;
+                        btn.disabled = true;
+                        try {
+                            await API.toggleWishlist(user.id, id);
+                            showToast('Wishlist updated', 'success');
+                            loadWishlist();
+                        } catch(err) {
+                            showToast('Operation failed', 'error');
+                            btn.disabled = false;
+                        }
+                    });
+                });
+
+            } catch(err) {
+                grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--danger);">Failed to load wishlist from API.</div>`;
+            }
+        }
+
+        // Handle Payment Simulation Submission
+        document.getElementById('dash-pay-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const gateway = document.querySelector('input[name="dash-gateway"]:checked').value;
+            const phone = document.getElementById('dash-pay-phone').value;
+            const pin = document.getElementById('dash-pay-pin').value;
+            
+            const submitBtn = document.getElementById('dash-pay-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Processing...';
+
+            try {
+                await API.processPayment({
+                    bookingId: activePayBooking.id,
+                    paymentMethod: gateway,
+                    amount: activePayBooking.price,
+                    phone: phone,
+                    pin: pin
+                });
+                
+                showToast(`Payment of Rs. ${parseInt(activePayBooking.price).toLocaleString()} authorized via ${gateway.toUpperCase()}!`, 'success');
+                
+                // Clear fields
+                document.getElementById('dash-pay-phone').value = '';
+                document.getElementById('dash-pay-pin').value = '';
+                closePaymentModal();
+                loadRentals();
+            } catch (err) {
+                showToast(err.message || 'Payment failed', 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Authorize Payment';
+            }
+        });
+
+        // Handle Review Submission
+        document.getElementById('review-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const rating = document.getElementById('review-rating').value;
+            const comment = document.getElementById('review-comment').value;
+
+            const submitBtn = document.getElementById('review-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting Feedback...';
+
+            try {
+                await API.submitReview({
+                    vehicleId: activeReviewVehicleId,
+                    userId: user.id,
+                    rating: rating,
+                    comment: comment
+                });
+                
+                showToast('Thank you! Review published and rating recalculated.', 'success');
+                
+                // Clear fields
+                document.getElementById('review-comment').value = '';
+                closeReviewModal();
+                loadRentals();
+            } catch(err) {
+                showToast(err.message || 'Failed to submit review', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Feedback';
+            }
+        });
+
+        // Initialize view
+        loadVehicles();
+    </script>
+</body>
+</html>

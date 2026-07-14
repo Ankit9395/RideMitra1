@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Ride Mitra</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header id="header-container"></header>
+
+    <main class="container dashboard-container">
+        
+        <!-- Sidebar -->
+        <aside class="dash-sidebar">
+            <div class="dash-profile">
+                <img id="admin-avatar-img" src="" alt="Avatar" class="dash-profile-img">
+                <div id="admin-name-txt" class="dash-profile-name">Mitra Admin</div>
+                <div class="dash-profile-role">Site Admin</div>
+            </div>
+            
+            <ul class="dash-menu">
+                <li class="dash-menu-item active" id="menu-overview"><a href="#" onclick="switchDashTab('overview')">📊 Overview Stats</a></li>
+                <li class="dash-menu-item" id="menu-users"><a href="#" onclick="switchDashTab('users')">👥 Manage Users</a></li>
+                <li class="dash-menu-item" id="menu-vehicles"><a href="#" onclick="switchDashTab('vehicles')">🚗 Manage Vehicles</a></li>
+                <li class="dash-menu-item" id="menu-bookings"><a href="#" onclick="switchDashTab('bookings')">💸 Bookings & Payments</a></li>
+                <li class="dash-menu-item" id="menu-reviews"><a href="#" onclick="switchDashTab('reviews')">💬 Reviews & Feedback</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Dashboard Panel -->
+        <section class="dash-content">
+            
+            <!-- Overall System counters -->
+            <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+                <div class="stat-card">
+                    <span class="stat-card-label">Total Users</span>
+                    <span class="stat-card-val" id="stat-total-users">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card-label">Owners</span>
+                    <span class="stat-card-val" id="stat-total-owners">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card-label">Vehicles Listed</span>
+                    <span class="stat-card-val" id="stat-total-vehicles">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card-label">Total Bookings</span>
+                    <span class="stat-card-val" id="stat-total-bookings">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card-label">Platform Gross Revenue</span>
+                    <span class="stat-card-val" id="stat-gross-revenue" style="color: var(--secondary);">Rs. 0</span>
+                </div>
+            </div>
+
+            <!-- Overview Stats Tab -->
+            <div id="tab-content-overview">
+                <div class="dash-header">
+                    <h2>Overview Summary</h2>
+                </div>
+                <div style="background-color: var(--bg-main); padding: 25px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 25px;">
+                    <h3 style="margin-bottom: 10px;">Platform Commission (10%)</h3>
+                    <p style="color: var(--text-muted); font-size: 14px;">Calculated net commission accumulated from all completed bookings checkout payments.</p>
+                    <div style="font-size: 32px; font-weight: 800; color: var(--primary); margin-top: 10px;" id="stat-commission-badge">Rs. 0</div>
+                </div>
+                
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">Core Systems Activity logs</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div style="background-color: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px;">
+                        <h4 style="margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">Recent Registrants</h4>
+                        <ul id="recent-registrations-list" style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
+                            <li>Loading...</li>
+                        </ul>
+                    </div>
+                    <div style="background-color: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px;">
+                        <h4 style="margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">System Health Indicators</h4>
+                        <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
+                            <li style="display:flex; justify-content:space-between;"><span>MySQL Server Status:</span> <strong style="color:var(--secondary);">🟢 Connected (PDO)</strong></li>
+                            <li style="display:flex; justify-content:space-between;"><span>eSewa gateway endpoint:</span> <strong style="color:var(--secondary);">🟢 ACTIVE (Simulated)</strong></li>
+                            <li style="display:flex; justify-content:space-between;"><span>System time:</span> <span id="system-time-stamp" style="font-weight: 600;">2026-06-06</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Management Tab -->
+            <div id="tab-content-users" style="display: none;">
+                <div class="dash-header">
+                    <h2>Manage Users</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Name / Avatar</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Phone Number</th>
+                                <th>Join Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted);">Fetching users...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Vehicles Management Tab -->
+            <div id="tab-content-vehicles" style="display: none;">
+                <div class="dash-header">
+                    <h2>Manage Vehicles</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Vehicle details</th>
+                                <th>Owner Name</th>
+                                <th>Location</th>
+                                <th>Price per Day</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vehicles-table-body">
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted);">Fetching vehicles...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Bookings Management Tab -->
+            <div id="tab-content-bookings" style="display: none;">
+                <div class="dash-header">
+                    <h2>Bookings & Payments</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Renter</th>
+                                <th>Vehicle</th>
+                                <th>Period</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Payment</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-table-body">
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted);">Fetching transaction history...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Reviews Management Tab -->
+            <div id="tab-content-reviews" style="display: none;">
+                <div class="dash-header">
+                    <h2>Reviews & Feedback</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Review ID</th>
+                                <th>Reviewer</th>
+                                <th>Vehicle</th>
+                                <th>Rating</th>
+                                <th>Comment</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reviews-table-body">
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted);">Fetching reviews...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="dash-header" style="margin-top: 40px;">
+                    <h2>Contact Page Inquiries & Comments</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Message ID</th>
+                                <th>Sender</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Message</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contact-messages-table-body">
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted);">Fetching contact messages...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+        </section>
+        
+    </main>
+
+    <footer id="footer-container"></footer>
+
+    <script type="module" src="js/main.js"></script>
+    <script type="module">
+        import API from './js/api.js';
+        import Auth from './js/auth.js';
+        import { showToast } from './js/main.js';
+
+        // Shield admin access
+        Auth.protectRoute(['admin']);
+
+        const user = Auth.getCurrentUser();
+        document.getElementById('admin-avatar-img').src = user.avatar;
+        document.getElementById('system-time-stamp').textContent = new Date().toISOString().split('T')[0];
+
+        // Global admin data store
+        let adminData = {
+            stats: {},
+            users: [],
+            vehicles: [],
+            bookings: []
+        };
+
+        window.switchDashTab = (tab) => {
+            const tabs = ['overview', 'users', 'vehicles', 'bookings', 'reviews'];
+            tabs.forEach(t => {
+                const menuItem = document.getElementById(`menu-${t}`);
+                const contentDiv = document.getElementById(`tab-content-${t}`);
+                
+                if (t === tab) {
+                    menuItem.classList.add('active');
+                    contentDiv.style.display = 'block';
+                } else {
+                    menuItem.classList.remove('active');
+                    contentDiv.style.display = 'none';
+                }
+            });
+            refreshAdminData(tab);
+        };
+
+        async function refreshAdminData(activeTab = 'overview') {
+            try {
+                const data = await API.getAdminData();
+                adminData = data;
+
+                // Render overall counter stats
+                document.getElementById('stat-total-users').textContent = data.stats.totalUsers;
+                document.getElementById('stat-total-owners').textContent = data.stats.totalOwners;
+                document.getElementById('stat-total-vehicles').textContent = data.stats.totalVehicles;
+                document.getElementById('stat-total-bookings').textContent = data.stats.totalBookings;
+                document.getElementById('stat-gross-revenue').textContent = `Rs. ${data.stats.totalRevenue.toLocaleString()}`;
+                
+                const commission = Math.round(data.stats.totalRevenue * 0.1);
+                document.getElementById('stat-commission-badge').textContent = `Rs. ${commission.toLocaleString()}`;
+
+                if (activeTab === 'overview') {
+                    renderOverviewTab();
+                } else if (activeTab === 'users') {
+                    renderUsersTab();
+                } else if (activeTab === 'vehicles') {
+                    renderVehiclesTab();
+                } else if (activeTab === 'bookings') {
+                    renderBookingsTab();
+                } else if (activeTab === 'reviews') {
+                    renderReviewsTab();
+                }
+
+            } catch(e) {
+                console.error(e);
+                showToast('Failed to connect to backend admin API', 'error');
+            }
+        }
+
+        function renderOverviewTab() {
+            // Fill recent registrations
+            const list = document.getElementById('recent-registrations-list');
+            list.innerHTML = '';
+            
+            const recent = adminData.users.slice(0, 5);
+            if (recent.length === 0) {
+                list.innerHTML = `<li>No user registrations yet.</li>`;
+                return;
+            }
+
+            recent.forEach(u => {
+                const li = document.createElement('li');
+                li.style.display = 'flex';
+                li.style.justifyContent = 'space-between';
+                li.style.borderBottom = '1px solid var(--border)';
+                li.style.paddingBottom = '6px';
+                
+                li.innerHTML = `
+                    <span>👤 <strong>${u.name}</strong> (${u.role})</span>
+                    <span style="color:var(--text-muted);">${u.createdAt}</span>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function renderUsersTab() {
+            const tbody = document.getElementById('users-table-body');
+            tbody.innerHTML = '';
+
+            if (adminData.users.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center;">No users registered in database.</td></tr>`;
+                return;
+            }
+
+            adminData.users.forEach(u => {
+                const tr = document.createElement('tr');
+                const isMe = u.id === user.id;
+
+                tr.innerHTML = `
+                    <td><code>${u.id}</code></td>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <img src="${u.avatar}" style="width: 25px; height: 25px; border-radius:50%;">
+                            <span style="font-weight:600;">${u.name}</span>
+                        </div>
+                    </td>
+                    <td>${u.email}</td>
+                    <td>
+                        <span class="status-pill" style="background-color:var(--border); color:var(--text-main); text-transform:capitalize;">${u.role}</span>
+                    </td>
+                    <td>${u.phone || 'N/A'}</td>
+                    <td>${u.createdAt}</td>
+                    <td>
+                        ${isMe ? `<span style="font-size:12px; color:var(--text-muted);">Active Session</span>` : `
+                            <button class="btn btn-secondary btn-sm toggle-role-btn" data-id="${u.id}" data-role="${u.role}" style="padding:4px 8px;">Toggle Role</button>
+                            <button class="btn btn-danger btn-sm delete-user-btn" data-id="${u.id}" style="padding:4px 8px; margin-left:4px;">Delete</button>
+                        `}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Attach listeners
+            tbody.querySelectorAll('.toggle-role-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.id;
+                    const oldRole = btn.dataset.role;
+                    const newRole = oldRole === 'renter' ? 'owner' : 'renter';
+                    
+                    btn.disabled = true;
+                    try {
+                        await API.updateUserRole(id, newRole);
+                        showToast('User role updated successfully', 'success');
+                        refreshAdminData('users');
+                    } catch(err) {
+                        showToast(err.message || 'Update failed', 'error');
+                        btn.disabled = false;
+                    }
+                });
+            });
+
+            tbody.querySelectorAll('.delete-user-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.id;
+                    if (!confirm('Are you sure you want to delete this user? This will also cascade delete all their vehicle listings and bookings!')) return;
+
+                    btn.disabled = true;
+                    try {
+                        await API.deleteUser(id);
+                        showToast('User and related records deleted successfully', 'success');
+                        refreshAdminData('users');
+                    } catch(err) {
+                        showToast(err.message || 'Deletion failed', 'error');
+                        btn.disabled = false;
+                    }
+                });
+            });
+        }
+
+        function renderVehiclesTab() {
+            const tbody = document.getElementById('vehicles-table-body');
+            tbody.innerHTML = '';
+
+            if (adminData.vehicles.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center;">No vehicles listed.</td></tr>`;
+                return;
+            }
+
+            adminData.vehicles.forEach(v => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><code>${v.id}</code></td>
+                    <td style="font-weight:600;">${v.name} <span style="font-size:11px; font-weight:400; color:var(--text-muted); text-transform:uppercase;">(${v.type})</span></td>
+                    <td>${v.ownerName}</td>
+                    <td>📍 ${v.location}</td>
+                    <td style="font-weight:700;">Rs. ${v.pricePerDay}</td>
+                    <td>
+                        <span class="status-pill ${v.available ? 'available' : 'unavailable'}">${v.available ? 'AVAILABLE' : 'UNAVAILABLE'}</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-danger btn-sm delete-vehicle-btn" data-id="${v.id}">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Attach listeners
+            tbody.querySelectorAll('.delete-vehicle-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.id;
+                    if (!confirm('Are you sure you want to delete this vehicle listing permanently?')) return;
+
+                    btn.disabled = true;
+                    try {
+                        await API.deleteVehicle(id);
+                        showToast('Vehicle listing deleted successfully', 'success');
+                        refreshAdminData('vehicles');
+                    } catch(err) {
+                        showToast(err.message || 'Deletion failed', 'error');
+                        btn.disabled = false;
+                    }
+                });
+            });
+        }
+
+        function renderBookingsTab() {
+            const tbody = document.getElementById('bookings-table-body');
+            tbody.innerHTML = '';
+
+            if (adminData.bookings.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center;">No platform bookings found.</td></tr>`;
+                return;
+            }
+
+            adminData.bookings.forEach(b => {
+                const tr = document.createElement('tr');
+                
+                let statusClass = 'pending';
+                if (b.status === 'approved') statusClass = 'available';
+                if (b.status === 'completed') statusClass = 'secondary';
+                if (b.status === 'cancelled') statusClass = 'unavailable';
+                
+                let payClass = 'unavailable';
+                if (b.paymentStatus === 'paid') payClass = 'available';
+
+                // Admin Booking Actions
+                let actionsHtml = `
+                    <div style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap;">
+                        ${b.status === 'pending' ? `<button class="btn btn-primary btn-sm admin-approve-btn" data-id="${b.id}" style="padding: 4px 8px;">Approve</button>` : ''}
+                        ${b.status === 'pending' || b.status === 'approved' ? `<button class="btn btn-secondary btn-sm admin-cancel-btn" data-id="${b.id}" style="padding: 4px 8px;">Cancel</button>` : ''}
+                        <a href="booking-details.html?id=${b.id}" class="btn btn-secondary btn-sm" style="padding: 4px 8px; text-decoration: none; text-align: center; display: inline-block;">View Details</a>
+                        <button class="btn btn-danger btn-sm admin-delete-btn" data-id="${b.id}" style="padding: 4px 8px;">Delete</button>
+                    </div>
+                `;
+
+                tr.innerHTML = `
+                    <td><code>${b.id}</code></td>
+                    <td style="font-weight:600;">${b.renterName}</td>
+                    <td>${b.vehicleName}</td>
+                    <td>
+                        <span style="font-size:12px;">${b.startDate} to ${b.endDate}</span>
+                    </td>
+                    <td style="font-weight:700; color:var(--primary);">Rs. ${b.totalPrice}</td>
+                    <td><span class="status-pill ${statusClass}">${b.status.toUpperCase()}</span></td>
+                    <td><span class="status-pill ${payClass}">${b.paymentStatus.toUpperCase()}</span></td>
+                    <td>${actionsHtml}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Attach Admin Booking Actions handlers
+            tbody.querySelectorAll('.admin-approve-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.id;
+                    btn.disabled = true;
+                    try {
+                        await API.updateBooking(id, { status: 'approved' });
+                        showToast('Booking approved successfully', 'success');
+                        refreshAdminData('bookings');
+                    } catch(err) {
+                        showToast(err.message || 'Operation failed', 'error');
+                        btn.disabled = false;
+                    }
+                });
+            });
+
+            tbody.querySelectorAll('.admin-cancel-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.id;
+                    btn.disabled = true;
+                    try {
+                        await API.updateBooking(id, { status: 'cancelled' });
+                        showToast('Booking cancelled successfully', 'success');
+                        refreshAdminData('bookings');
+                    } catch(err) {
+                        showToast(err.message || 'Operation failed', 'error');
+                        btn.disabled = false;
+                    }
+                });
+            });
+
+            tbody.querySelectorAll('.admin-delete-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.id;
+                    if (!confirm('Are you sure you want to permanently delete this booking from the platform database?')) return;
+                    btn.disabled = true;
+                    try {
+                        await API.deleteBooking(id);
+                        showToast('Booking deleted successfully', 'success');
+                        refreshAdminData('bookings');
+                    } catch(err) {
+                        showToast(err.message || 'Deletion failed', 'error');
+                        btn.disabled = false;
+                    }
+                });
+            });
+        }
+
+        function renderReviewsTab() {
+            const tbody = document.getElementById('reviews-table-body');
+            tbody.innerHTML = '';
+
+            if (!adminData.reviews || adminData.reviews.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center;">No reviews or comments found.</td></tr>`;
+            } else {
+                adminData.reviews.forEach(r => {
+                    const tr = document.createElement('tr');
+                    const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+                    
+                    tr.innerHTML = `
+                        <td><code>${r.id}</code></td>
+                        <td>
+                            <div style="display:flex; flex-direction:column;">
+                                <span style="font-weight:600;">${r.userName}</span>
+                                <span style="font-size:11px; color:var(--text-muted); text-transform:uppercase;">role: ${r.userRole}</span>
+                            </div>
+                        </td>
+                        <td style="font-weight:500;">${r.vehicleName}</td>
+                        <td style="color:var(--accent); font-weight:700;">${stars}</td>
+                        <td style="max-width: 320px; white-space: normal; word-break: break-word; line-height:1.4; font-size:13px;">
+                            ${r.comment || '<span style="color:var(--text-muted); font-style:italic;">No comment written.</span>'}
+                        </td>
+                        <td>${r.createdAt}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm delete-review-btn" data-id="${r.id}">Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Attach deletion listeners
+                tbody.querySelectorAll('.delete-review-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const id = btn.dataset.id;
+                        if (!confirm('Are you sure you want to delete this comment/review permanently?')) return;
+
+                        btn.disabled = true;
+                        try {
+                            await API.deleteReview(id);
+                            showToast('Comment deleted successfully', 'success');
+                            refreshAdminData('reviews');
+                        } catch(err) {
+                            showToast(err.message || 'Deletion failed', 'error');
+                            btn.disabled = false;
+                        }
+                    });
+                });
+            }
+
+            renderContactMessagesTab();
+        }
+
+        function renderContactMessagesTab() {
+            const tbodyMsg = document.getElementById('contact-messages-table-body');
+            tbodyMsg.innerHTML = '';
+
+            if (!adminData.contactMessages || adminData.contactMessages.length === 0) {
+                tbodyMsg.innerHTML = `<tr><td colspan="7" style="text-align: center;">No contact messages or inquiries found.</td></tr>`;
+                return;
+            }
+
+            adminData.contactMessages.forEach(m => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><code>${m.id}</code></td>
+                    <td><span style="font-weight:600;">${m.name}</span></td>
+                    <td>${m.email}</td>
+                    <td>
+                        <span class="status-pill" style="background-color:var(--border); color:var(--text-main); text-transform:capitalize;">${m.role}</span>
+                    </td>
+                    <td style="max-width: 320px; white-space: normal; word-break: break-word; line-height:1.4; font-size:13px;">
+                        ${m.message || '<span style="color:var(--text-muted); font-style:italic;">No message written.</span>'}
+                    </td>
+                    <td>${m.createdAt}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm delete-message-btn" data-id="${m.id}">Delete</button>
+                    </td>
+                `;
+                tbodyMsg.appendChild(tr);
+            });
+
+            // Attach deletion listeners
+            tbodyMsg.querySelectorAll('.delete-message-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.id;
+                    if (!confirm('Are you sure you want to delete this contact message permanently?')) return;
+
+                    btn.disabled = true;
+                    try {
+                        await API.deleteContactMessage(id);
+                        showToast('Message deleted successfully', 'success');
+                        refreshAdminData('reviews');
+                    } catch(err) {
+                        showToast(err.message || 'Deletion failed', 'error');
+                        btn.disabled = false;
+                    }
+                });
+            });
+        }
+
+        // Initialize dashboard
+        refreshAdminData('overview');
+    </script>
+</body>
+</html>

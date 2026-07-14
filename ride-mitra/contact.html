@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | Ride Mitra</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header id="header-container"></header>
+
+    <main class="container">
+        <section class="section" style="padding: 60px 0 40px 0; text-align: center;">
+            <h1>Get In <span>Touch</span></h1>
+            <p style="color: var(--text-muted); max-width: 600px; margin: 10px auto 0 auto;">Have questions about booking, listing a vehicle, or insurance details? Drop us a line and our Mitra support crew will reach out immediately.</p>
+        </section>
+
+        <section class="detail-layout" style="margin-bottom: 60px; align-items: start;">
+            <!-- Contact Form -->
+            <div style="background-color: var(--bg-card); border: 1px solid var(--border); padding: 40px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);">
+                <h2 style="margin-bottom: 25px;">Send Us a Message</h2>
+                <form id="contact-form" style="display: flex; flex-direction: column; gap: 20px;">
+                    <div class="auth-form-group">
+                        <label for="contact-name">Name</label>
+                        <input type="text" id="contact-name" placeholder="Full Name" required>
+                    </div>
+                   
+                    <div class="auth-form-group">
+                        <label for="contact-email">Email Address</label>
+                        <input type="email" id="contact-email" placeholder="john@example.com" required>
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="contact-msg">Message</label>
+                        <textarea id="contact-msg" placeholder="Write your inquiry here..." style="width: 100%; min-height: 120px; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border); background-color: var(--bg-main); color: var(--text-main); font-family: inherit;" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Submit Message</button>
+                </form>
+            </div>
+
+            <!-- Contact Information -->
+            <div style="display: flex; flex-direction: column; gap: 30px;">
+                <div style="background-color: var(--bg-card); border: 1px solid var(--border); padding: 30px; border-radius: var(--radius-lg);">
+                    <h3 style="margin-bottom: 15px;">Office Location</h3>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 10px;">📍 Ride Mitra Headquarters, Koteshwor-32, Kathmandu, Nepal</p>
+                    <p style="color: var(--text-muted); font-size: 14px;">🗺️ Near Kathmandu Ring Road junction.</p>
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3533.6435475417643!2d84.435064!3d27.666497999999997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjfCsDM5JzU5LjQiTiA4NMKwMjYnMDYuMiJF!5e0!3m2!1sen!2snp!4v1780765324698!5m2!1sen!2snp" width="100%" height="320" style="border:0; border-radius: var(--radius-md); margin-top: 15px; display: block;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                
+                <div style="background-color: var(--bg-card); border: 1px solid var(--border); padding: 30px; border-radius: var(--radius-lg);">
+                    <h3 style="margin-bottom: 15px;">Direct Lines</h3>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 10px;">📞 Renter Hotline: +977-1-4600000</p>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 10px;">📞 Owner Listings: +977-9851012345</p>
+                    <p style="color: var(--text-muted); font-size: 14px;">✉️ Support Email: support@ridemitra.com</p>
+                </div>
+
+                <div style="background-color: var(--bg-card); border: 1px solid var(--border); padding: 30px; border-radius: var(--radius-lg);">
+                    <h3 style="margin-bottom: 15px;">Support Hours</h3>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 5px;">📅 Sunday - Friday: 8:00 AM - 8:00 PM</p>
+                    <p style="color: var(--text-muted); font-size: 14px;">📅 Saturday (Urgent only): 10:00 AM - 4:00 PM</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="footer-container"></footer>
+
+    <script type="module" src="js/main.js"></script>
+    <script type="module">
+        import { showToast } from './js/main.js';
+        import API from './js/api.js';
+        import Auth from './js/auth.js';
+
+        document.getElementById('contact-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('contact-name').value;
+            const email = document.getElementById('contact-email').value;
+            const msg = document.getElementById('contact-msg').value;
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            
+            const originalBtnText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+
+            try {
+                const role = Auth.getCurrentUser()?.role || 'visitor';
+                await API.submitContactMessage({
+                    name: name,
+                    email: email,
+                    role: role,
+                    message: msg
+                });
+
+                // Clear inputs
+                document.getElementById('contact-name').value = '';
+                document.getElementById('contact-email').value = '';
+                document.getElementById('contact-msg').value = '';
+
+                showToast(`Thank you, ${name}! Your inquiry has been sent successfully.`, 'success');
+            } catch (err) {
+                showToast(err.message || 'Failed to submit message', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalBtnText;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Details | Ride Mitra</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 25px;
+            margin-top: 20px;
+            align-items: start;
+        }
+        @media (max-width: 768px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .detail-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 20px;
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+        .info-row span:first-child {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .info-row span:last-child {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+        .doc-viewer {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .doc-box {
+            flex: 1;
+            text-align: center;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            padding: 10px;
+            border-radius: var(--radius-md);
+        }
+        .doc-img {
+            max-width: 100%;
+            height: 120px;
+            border-radius: var(--radius-sm);
+            object-fit: contain;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            background: #000;
+        }
+        .doc-img:hover {
+            transform: scale(1.02);
+        }
+        .bill-card {
+            background-color: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-left-width: 6px;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+        }
+        .receipt-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .receipt-total {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px dashed var(--border);
+            padding-top: 12px;
+            margin-top: 12px;
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--primary);
+        }
+        
+        /* Print layout adjustments */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 0;
+                box-shadow: none;
+                border: 1px solid #10b981;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header id="header-container"></header>
+
+    <main class="container">
+        <!-- Back Navigation & Title -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; margin-bottom: 20px;" class="no-print">
+            <button class="btn btn-secondary btn-sm" id="back-dash-btn" style="display: flex; align-items: center; gap: 6px;">
+                ⬅️ Back to Dashboard
+            </button>
+            <div style="text-align: right;">
+                <span id="detail-booking-status" class="status-pill">Pending</span>
+            </div>
+        </div>
+
+        <h2 class="no-print" style="margin-bottom: 20px;">Booking Details Reservation</h2>
+
+        <!-- Details Grid Layout -->
+        <div class="details-grid">
+            
+            <!-- Left Side: Renter, Vehicle, Documents -->
+            <div>
+                <!-- Renter Info Card -->
+                <div class="detail-card">
+                    <h3 class="card-title">👤 Renter Verification Details</h3>
+                    <div class="info-list">
+                        <div class="info-row">
+                            <span>Full Name</span>
+                            <span id="detail-renter-name">Loading...</span>
+                        </div>
+                        <div class="info-row">
+                            <span>Email Address</span>
+                            <span id="detail-renter-email">Loading...</span>
+                        </div>
+                        <div class="info-row">
+                            <span>Phone Number</span>
+                            <span id="detail-renter-phone">Loading...</span>
+                        </div>
+                        <div class="info-row">
+                            <span>Booking Reference ID</span>
+                            <span id="detail-booking-id" style="font-family: monospace;">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vehicle Info Card -->
+                <div class="detail-card">
+                    <h3 class="card-title">🚗 Vehicle Specifications</h3>
+                    <div class="info-list">
+                        <div class="info-row">
+                            <span>Vehicle Name</span>
+                            <span id="detail-vehicle-name">Loading...</span>
+                        </div>
+                        <div class="info-row">
+                            <span>Vehicle Brand</span>
+                            <span id="detail-vehicle-brand">Loading...</span>
+                        </div>
+                        <div class="info-row">
+                            <span>Trip Dates Range</span>
+                            <span id="detail-trip-dates">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Documents Verification Card -->
+                <div class="detail-card">
+                    <h3 class="card-title">🗂️ Verification Document Photos</h3>
+                    <div class="doc-viewer" id="detail-documents-container">
+                        <!-- Filled Dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Invoice & Payments -->
+            <div id="print-area">
+                <div class="bill-card">
+                    <h3 style="margin-bottom: 12px; font-weight: 700; font-size: 16px; border-bottom: 1px dashed var(--border); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        <span>🧾 Rental Bill Invoice</span>
+                        <span id="detail-payment-status" class="status-pill">Pending</span>
+                    </h3>
+
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 15px;">
+                        <div class="receipt-line">
+                            <span id="detail-bill-rate">Rs. 0 x 0 days</span>
+                            <span id="detail-bill-base">Rs. 0</span>
+                        </div>
+                        <div class="receipt-line">
+                            <span>Platform Service Fee (5%)</span>
+                            <span id="detail-bill-fee">Rs. 0</span>
+                        </div>
+                        <div class="receipt-total">
+                            <span>Total Price</span>
+                            <span id="detail-bill-total">Rs. 0</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 25px; display: flex; gap: 10px;" class="no-print">
+                        <button class="btn btn-primary btn-block" onclick="window.print()" style="display: flex; align-items: center; justify-content: center; gap: 6px;">
+                            🖨️ Print Invoice Receipt
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Image Lightbox Modal -->
+    <div class="modal-overlay" id="image-preview-modal" style="z-index: 1100;">
+        <div class="modal-box" style="max-width: 700px; text-align: center; background: transparent; border: none; box-shadow: none; position: relative;">
+            <span class="modal-close" onclick="closeImageModal()" style="color: white; font-size: 40px; right: 10px; top: -10px; position: absolute; cursor: pointer; text-shadow: 0 2px 4px rgba(0,0,0,0.6);">&times;</span>
+            <img id="modal-preview-img" src="" style="max-width: 100%; max-height: 80vh; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); border: 2px solid rgba(255,255,255,0.2);">
+        </div>
+    </div>
+
+    <footer id="footer-container"></footer>
+
+    <script type="module" src="js/main.js"></script>
+    <script type="module">
+        import API from './js/api.js';
+        import Auth from './js/auth.js';
+        import { showToast } from './js/main.js';
+
+        // Check authentication
+        const user = Auth.getCurrentUser();
+        if (!user) {
+            window.location.href = 'login.html';
+        }
+
+        // Handle Back Navigation Button
+        const backBtn = document.getElementById('back-dash-btn');
+        backBtn.addEventListener('click', () => {
+            if (user.role === 'admin') {
+                window.location.href = 'dashboard-admin.html';
+            } else if (user.role === 'owner') {
+                window.location.href = 'dashboard-owner.html';
+            } else {
+                window.location.href = 'dashboard-user.html';
+            }
+        });
+
+        // Image Lightbox Helpers
+        window.openImageModal = (src) => {
+            document.getElementById('modal-preview-img').src = src;
+            document.getElementById('image-preview-modal').classList.add('active');
+        };
+        window.closeImageModal = () => {
+            document.getElementById('image-preview-modal').classList.remove('active');
+        };
+
+        // Fetch and render booking data
+        async function fetchBookingDetails() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const bookingId = urlParams.get('id');
+
+            if (!bookingId) {
+                showToast('Booking ID is missing', 'error');
+                return;
+            }
+
+            try {
+                let bookings = [];
+                if (user.role === 'admin') {
+                    const data = await API.getAdminData();
+                    bookings = data.bookings;
+                } else if (user.role === 'owner') {
+                    bookings = await API.getBookings({ ownerId: user.id });
+                } else {
+                    bookings = await API.getBookings({ renterId: user.id });
+                }
+
+                const b = bookings.find(x => x.id === bookingId);
+                if (!b) {
+                    showToast('Booking details not found', 'error');
+                    return;
+                }
+
+                // Render booking reference and status
+                document.getElementById('detail-booking-id').textContent = b.id;
+                
+                const statusBadge = document.getElementById('detail-booking-status');
+                statusBadge.textContent = b.status.toUpperCase();
+                statusBadge.className = `status-pill ${b.status === 'approved' || b.status === 'completed' ? 'available' : (b.status === 'cancelled' ? 'unavailable' : 'pending')}`;
+
+                // Render Renter Details
+                document.getElementById('detail-renter-name').textContent = b.renterName;
+                document.getElementById('detail-renter-email').textContent = b.renterEmail || 'N/A';
+                document.getElementById('detail-renter-phone').textContent = b.renterPhone || 'N/A';
+
+                // Render Vehicle Details
+                document.getElementById('detail-vehicle-name').textContent = b.vehicleName;
+                document.getElementById('detail-vehicle-brand').textContent = b.vehicleBrand || 'N/A';
+                document.getElementById('detail-trip-dates').textContent = `${b.startDate} to ${b.endDate}`;
+
+                // Document photos render
+                const docsContainer = document.getElementById('detail-documents-container');
+                docsContainer.innerHTML = '';
+                if (!b.licensePhoto && !b.citizenshipPhoto) {
+                    docsContainer.innerHTML = `<span style="color: var(--text-muted); font-size: 13px; font-style: italic; padding: 10px;">No document photos uploaded for this booking.</span>`;
+                } else {
+                    if (b.licensePhoto) {
+                        docsContainer.innerHTML += `
+                            <div class="doc-box">
+                                <span style="font-size: 11px; color: var(--text-muted); display:block; margin-bottom: 6px; font-weight:600;">Driver's License</span>
+                                <img src="${b.licensePhoto}" class="doc-img" onclick="window.openImageModal('${b.licensePhoto}')" title="Click to zoom">
+                            </div>
+                        `;
+                    }
+                    if (b.citizenshipPhoto) {
+                        docsContainer.innerHTML += `
+                            <div class="doc-box">
+                                <span style="font-size: 11px; color: var(--text-muted); display:block; margin-bottom: 6px; font-weight:600;">Citizenship Card</span>
+                                <img src="${b.citizenshipPhoto}" class="doc-img" onclick="window.openImageModal('${b.citizenshipPhoto}')" title="Click to zoom">
+                            </div>
+                        `;
+                    }
+                }
+
+                // Render Invoice Calculations
+                const start = new Date(b.startDate);
+                const end = new Date(b.endDate);
+                const diffTime = Math.abs(end - start);
+                const days = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                
+                const pricePerDay = parseFloat(b.pricePerDay || 0);
+                const baseTotal = pricePerDay * days;
+                const serviceFee = Math.round(baseTotal * 0.05);
+
+                document.getElementById('detail-bill-rate').textContent = `Rs. ${pricePerDay.toLocaleString()} x ${days} day${days > 1 ? 's' : ''}`;
+                document.getElementById('detail-bill-base').textContent = `Rs. ${baseTotal.toLocaleString()}`;
+                document.getElementById('detail-bill-fee').textContent = `Rs. ${serviceFee.toLocaleString()}`;
+                document.getElementById('detail-bill-total').textContent = `Rs. ${b.totalPrice.toLocaleString()}`;
+
+                const payBadge = document.getElementById('detail-payment-status');
+                payBadge.textContent = b.paymentStatus.toUpperCase();
+                payBadge.className = `status-pill ${b.paymentStatus === 'paid' ? 'available' : 'unavailable'}`;
+
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to load booking details', 'error');
+            }
+        }
+
+        // Initialize fetch
+        fetchBookingDetails();
+    </script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rent a Ride | Vehicle Listings | Ride Mitra</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header id="header-container"></header>
+
+    <main class="container">
+        <div class="listing-layout">
+            
+            <!-- Filters Sidebar -->
+            <aside class="filter-sidebar">
+                <h3>Filters</h3>
+                
+                <div class="filter-group">
+                    <h4>Search</h4>
+                    <input type="text" id="filter-search" placeholder="Search brand, model..." style="width: 100%; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background-color: var(--bg-main); color: var(--text-main);">
+                </div>
+
+                <div class="filter-group">
+                    <h4>Location</h4>
+                    <select id="filter-location" style="width: 100%; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background-color: var(--bg-main); color: var(--text-main);">
+                        <option value="">All Locations</option>
+                        <option value="Kathmandu">Kathmandu</option>
+                        <option value="Pokhara">Pokhara</option>
+                        <option value="Lalitpur">Lalitpur</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Vehicle Type</h4>
+                    <div class="filter-checkboxes">
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="type" value="car"> Cars
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="type" value="bike"> Bikes
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="type" value="scooter"> Scooters
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Fuel Type</h4>
+                    <div class="filter-checkboxes">
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="fuel" value="Petrol"> Petrol
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="fuel" value="Diesel"> Diesel
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="fuel" value="Electric"> Electric
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Price Range (per day)</h4>
+                    <div class="price-range-wrapper">
+                        <div class="price-range-inputs">
+                            <input type="number" id="filter-min-price" placeholder="Min Rs." min="0">
+                            <input type="number" id="filter-max-price" placeholder="Max Rs." min="0">
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="clear-filters-btn" class="btn btn-secondary btn-block">Clear Filters</button>
+            </aside>
+
+            <!-- Listings Main Content -->
+            <section style="display: flex; flex-direction: column; gap: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <h2 id="listings-heading" style="font-size: 24px;">Available Vehicles</h2>
+                    <span id="results-count" style="color: var(--text-muted); font-size: 14px;">Loading...</span>
+                </div>
+                
+                <div class="grid-3" id="listings-grid">
+                    <!-- Cards will be populated here -->
+                </div>
+            </section>
+            
+        </div>
+    </main>
+
+    <footer id="footer-container"></footer>
+
+    <script type="module" src="js/main.js"></script>
+    <script type="module">
+        import API from './js/api.js';
+        import Auth from './js/auth.js';
+
+        // Read initial search parameters from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        // Populate filter fields based on URL query
+        if (urlParams.get('location')) {
+            document.getElementById('filter-location').value = urlParams.get('location');
+        }
+        if (urlParams.get('search')) {
+            document.getElementById('filter-search').value = urlParams.get('search');
+        }
+        if (urlParams.get('type')) {
+            const types = urlParams.get('type').split(',');
+            document.querySelectorAll('input[name="type"]').forEach(chk => {
+                if (types.includes(chk.value)) chk.checked = true;
+            });
+        }
+        if (urlParams.get('fuel')) {
+            const fuels = urlParams.get('fuel').split(',');
+            document.querySelectorAll('input[name="fuel"]').forEach(chk => {
+                if (fuels.includes(chk.value)) chk.checked = true;
+            });
+        }
+        if (urlParams.get('minPrice')) {
+            document.getElementById('filter-min-price').value = urlParams.get('minPrice');
+        }
+        if (urlParams.get('maxPrice')) {
+            document.getElementById('filter-max-price').value = urlParams.get('maxPrice');
+        }
+
+        // Fetch & render function
+        async function fetchAndRenderListings() {
+            const listingsGrid = document.getElementById('listings-grid');
+            const resultsCount = document.getElementById('results-count');
+            
+            // Build filter options
+            const searchVal = document.getElementById('filter-search').value;
+            const locationVal = document.getElementById('filter-location').value;
+            
+            // Collect multi-checkbox values (Note: PHP currently accepts a single type/fuel, let's adapt to send the first checked or handle all)
+            const typeChks = Array.from(document.querySelectorAll('input[name="type"]:checked')).map(c => c.value);
+            const fuelChks = Array.from(document.querySelectorAll('input[name="fuel"]:checked')).map(c => c.value);
+            
+            const minPriceVal = document.getElementById('filter-min-price').value;
+            const maxPriceVal = document.getElementById('filter-max-price').value;
+            
+            const filters = {
+                search: searchVal,
+                location: locationVal,
+                minPrice: minPriceVal,
+                maxPrice: maxPriceVal
+            };
+            
+            // PHP API handles single filters, so we send the first checked one or 'all'
+            filters.type = typeChks.length > 0 ? typeChks[0] : 'all';
+            filters.fuel = fuelChks.length > 0 ? fuelChks[0] : 'all';
+            
+            listingsGrid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 50px 0; color: var(--text-muted);">Searching for vehicles...</div>`;
+            
+            try {
+                const vehicles = await API.getVehicles(filters);
+                
+                // Extra client-side filter for checkbox multiple selections (if any)
+                let filteredVehicles = vehicles;
+                if (typeChks.length > 1) {
+                    filteredVehicles = filteredVehicles.filter(v => typeChks.includes(v.type));
+                }
+                if (fuelChks.length > 1) {
+                    filteredVehicles = filteredVehicles.filter(v => fuelChks.includes(v.specifications.fuel));
+                }
+                
+                resultsCount.textContent = `Found ${filteredVehicles.length} vehicles`;
+                
+                if (filteredVehicles.length === 0) {
+                    listingsGrid.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 50px 0;">
+                            <span style="font-size: 48px;">🔍</span>
+                            <h3 style="margin-top: 15px; margin-bottom: 8px;">No Vehicles Found</h3>
+                            <p style="color: var(--text-muted); font-size: 14px;">Try loosening your filter criteria or searching in another location.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                listingsGrid.innerHTML = '';
+                
+                // Fetch wishlist ids if logged in
+                let wishlistIds = [];
+                const user = Auth.getCurrentUser();
+                if (user) {
+                    try {
+                        const wishlist = await API.getWishlist(user.id);
+                        wishlistIds = wishlist.map(v => v.id);
+                    } catch(err) {
+                        console.error(err);
+                    }
+                }
+                
+                filteredVehicles.forEach(v => {
+                    const isWish = wishlistIds.includes(v.id);
+                    const card = document.createElement('div');
+                    card.className = 'vehicle-card';
+                    card.innerHTML = `
+                        <div class="vehicle-img-wrapper">
+                            <img class="vehicle-img" src="${v.image}" alt="${v.name}">
+                            <button class="wishlist-btn ${isWish ? 'active' : ''}" data-id="${v.id}">
+                                ${isWish ? '❤️' : '🤍'}
+                            </button>
+                        </div>
+                        <div class="vehicle-info">
+                            <span class="vehicle-type-badge">${v.type}</span>
+                            <h3 class="vehicle-title">${v.name}</h3>
+                            <div class="vehicle-rating">
+                                ⭐ ${v.rating.toFixed(1)} <span>(Verified Owner)</span>
+                            </div>
+                            <div class="vehicle-specs">
+                                <div class="spec-item">⛽ ${v.specifications.fuel}</div>
+                                <div class="spec-item">⚙️ ${v.specifications.transmission}</div>
+                                <div class="spec-item">📍 ${v.location}</div>
+                                <div class="spec-item">⚡ ${v.specifications.mileage || 'Good'}</div>
+                            </div>
+                            <div class="vehicle-footer">
+                                <div class="vehicle-price">
+                                    <strong>Rs. ${v.pricePerDay}</strong> / day
+                                </div>
+                                <a href="details.html?id=${v.id}" class="btn btn-primary btn-sm">Book Now</a>
+                            </div>
+                        </div>
+                    `;
+                    listingsGrid.appendChild(card);
+                });
+                
+                // Attach wishlist toggles
+                listingsGrid.querySelectorAll('.wishlist-btn').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        
+                        const user = Auth.getCurrentUser();
+                        if (!user) {
+                            showToast('Please login to manage wishlist', 'error');
+                            return;
+                        }
+                        
+                        const vehicleId = btn.dataset.id;
+                        try {
+                            const res = await API.toggleWishlist(user.id, vehicleId);
+                            btn.classList.toggle('active', res.inWishlist);
+                            btn.innerHTML = res.inWishlist ? '❤️' : '🤍';
+                            showToast(res.message, 'success');
+                        } catch(err) {
+                            showToast('Wishlist toggle failed', 'error');
+                        }
+                    });
+                });
+                
+            } catch(err) {
+                console.error(err);
+                listingsGrid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 50px 0; color: var(--danger);">Error loading vehicles. Please try again.</div>`;
+            }
+        }
+
+        // Set up search and filter event listeners
+        document.getElementById('filter-search').addEventListener('input', debounce(fetchAndRenderListings, 400));
+        document.getElementById('filter-location').addEventListener('change', fetchAndRenderListings);
+        document.getElementById('filter-min-price').addEventListener('input', debounce(fetchAndRenderListings, 400));
+        document.getElementById('filter-max-price').addEventListener('input', debounce(fetchAndRenderListings, 400));
+        
+        document.querySelectorAll('input[name="type"], input[name="fuel"]').forEach(chk => {
+            chk.addEventListener('change', fetchAndRenderListings);
+        });
+        
+        document.getElementById('clear-filters-btn').addEventListener('click', () => {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-location').value = '';
+            document.getElementById('filter-min-price').value = '';
+            document.getElementById('filter-max-price').value = '';
+            document.querySelectorAll('input[name="type"], input[name="fuel"]').forEach(chk => chk.checked = false);
+            fetchAndRenderListings();
+        });
+
+        // Debounce utility to prevent API flooding on typing
+        function debounce(func, wait) {
+            let timeout;
+            return function(...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+
+        // Run initial fetch
+        fetchAndRenderListings();
+    </script>
+</body>
+</html>

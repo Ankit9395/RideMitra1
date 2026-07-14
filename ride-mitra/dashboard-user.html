@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | Ride Mitra</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header id="header-container"></header>
+
+    <main class="container dashboard-container">
+        
+        <!-- Sidebar -->
+        <aside class="dash-sidebar">
+            <div class="dash-profile">
+                <img id="usr-avatar" src="" alt="Avatar" class="dash-profile-img">
+                <div id="usr-name" class="dash-profile-name">Loading...</div>
+                <div class="dash-profile-role">Renter</div>
+            </div>
+            
+            <ul class="dash-menu">
+                <li class="dash-menu-item active" id="menu-bookings"><a href="#" onclick="switchDashTab('bookings')">📅 My Bookings</a></li>
+                <li class="dash-menu-item" id="menu-wishlist"><a href="#" onclick="switchDashTab('wishlist')">❤️ My Wishlist</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Dashboard Panel -->
+        <section class="dash-content">
+            
+            <!-- Bookings Tab -->
+            <div id="tab-content-bookings">
+                <div class="dash-header">
+                    <h2>My Bookings</h2>
+                    <p style="color: var(--text-muted); font-size: 14px;">Track and manage your rental reservations</p>
+                </div>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Vehicle Details</th>
+                                <th>Trip Dates</th>
+                                <th>Total Cost</th>
+                                <th>Status</th>
+                                <th>Payment</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-table-body">
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--text-muted);">Fetching bookings...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Wishlist Tab -->
+            <div id="tab-content-wishlist" style="display: none;">
+                <div class="dash-header">
+                    <h2>My Wishlist</h2>
+                    <p style="color: var(--text-muted); font-size: 14px;">Vehicles you saved for future bookings</p>
+                </div>
+                
+                <div class="grid-3" id="wishlist-grid">
+                    <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Fetching wishlist...</div>
+                </div>
+            </div>
+            
+        </section>
+        
+    </main>
+
+    <!-- Payment simulation overlay (eSewa V2 Gateway) -->
+    <div class="modal-overlay" id="dash-payment-modal" style="z-index: 1060; background: rgba(0,0,0,0.6);">
+        <style>
+            @media (max-width: 600px) {
+                .esewa-modal-flex { flex-direction: column !important; }
+                .esewa-modal-left { width: 100% !important; padding: 25px !important; }
+                .esewa-modal-right { width: 100% !important; padding: 25px !important; }
+            }
+        </style>
+        <div class="modal-box esewa-modal-flex" style="max-width: 760px; width: 90%; padding: 0; border-radius: 8px; overflow: hidden; background: #f4f7f6; border: none; font-family: sans-serif; display: flex; flex-direction: row; box-shadow: 0 15px 30px rgba(0,0,0,0.25);">
+            
+            <!-- LEFT PANEL: Merchant Details (Green theme) -->
+            <div class="esewa-modal-left" style="width: 40%; background: #60bb46; padding: 40px 30px; color: white; display: flex; flex-direction: column; justify-content: space-between; position: relative; text-align: left;">
+                <div>
+                    <h2 style="font-size: 24px; font-weight: 800; margin: 0 0 5px 0; color: white; border: none; padding: 0;">Ride Mitra</h2>
+                    <p style="font-size: 11px; opacity: 0.85; text-transform: uppercase; font-weight: 600; margin: 0; letter-spacing: 0.5px;">Merchant Checkout</p>
+                </div>
+                
+                <div style="margin: 40px 0;">
+                    <div style="font-size: 13px; opacity: 0.9; margin-bottom: 5px;">Total Price</div>
+                    <div id="esewa-brief-total" style="font-size: 32px; font-weight: 800; letter-spacing: -0.5px;">Rs. 0</div>
+                </div>
+
+                <div style="font-size: 11px; opacity: 0.75; line-height: 1.4;">
+                    Your connection to the merchant is encrypted. Transaction ID will be generated upon approval.
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: eSewa Login Card (White theme) -->
+            <div class="esewa-modal-right" style="width: 60%; background: white; padding: 40px; position: relative; display: flex; flex-direction: column; justify-content: center; text-align: left;">
+                <span class="modal-close" onclick="closePaymentModal()" style="color: #999; font-size: 28px; top: 15px; right: 20px; position: absolute; cursor: pointer; transition: color 0.2s;">&times;</span>
+                
+                <!-- eSewa Logo -->
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <h1 style="color: #60bb46; font-size: 32px; font-weight: 900; letter-spacing: -1px; margin: 0; font-family: sans-serif;">eSewa</h1>
+                    <span style="font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Secure Login Gateway</span>
+                </div>
+
+                <!-- STEP 1: LOGIN FORM -->
+                <div id="esewa-step-login">
+                    <form id="esewa-login-form" style="display: flex; flex-direction: column; gap: 18px;">
+                        <div>
+                            <label style="font-weight: 700; margin-bottom: 6px; display: block; font-size: 12px; color: #555; text-transform: uppercase; letter-spacing: 0.5px;">eSewa ID (Mobile Number)</label>
+                            <input type="tel" id="esewa-pay-id" placeholder="e.g. 98XXXXXXXX" style="width: 100%; padding: 12px 15px; border-radius: 6px; border: 1.5px solid #e1e8e5; background-color: #fafdfb; color: #333; font-family: inherit; font-size: 14px; outline: none; box-sizing: border-box;" required>
+                        </div>
+                        <div>
+                            <label style="font-weight: 700; margin-bottom: 6px; display: block; font-size: 12px; color: #555; text-transform: uppercase; letter-spacing: 0.5px;">Password / MPIN</label>
+                            <input type="password" id="esewa-pay-pin" placeholder="••••" style="width: 100%; padding: 12px 15px; border-radius: 6px; border: 1.5px solid #e1e8e5; background-color: #fafdfb; color: #333; font-family: inherit; font-size: 14px; outline: none; box-sizing: border-box;" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="background-color: #60bb46; border: none; color: white; padding: 14px; font-weight: 700; font-size: 15px; border-radius: 6px; cursor: pointer; transition: background-color 0.2s; margin-top: 10px; width: 100%;">Login & Continue</button>
+                    </form>
+                    
+                    <div style="margin-top: 25px; text-align: center; font-size: 12px; color: #bbb;">
+                        Forgot Password? | Create Account
+                    </div>
+                </div>
+
+                <!-- STEP 2: CONFIRMATION DETAILS -->
+                <div id="esewa-step-confirm" style="display: none;">
+                    <h3 style="margin-bottom: 15px; font-weight: 700; font-size: 16px; color: #333; text-align: center;">Confirm Payment</h3>
+                    
+                    <div style="background-color: #f6faf8; padding: 18px; border-radius: 6px; margin-bottom: 25px; font-size: 13px; border: 1.5px solid #e2ece8; display: flex; flex-direction: column; gap: 12px; color: #555; box-sizing: border-box;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Merchant Name:</span>
+                            <strong style="color: #333;">Ride Mitra</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Vehicle Rented:</span>
+                            <span id="esewa-confirm-vehicle" style="font-weight: 600; color: #333;">-</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Rental Period:</span>
+                            <span id="esewa-confirm-dates" style="font-weight: 600; color: #333;">-</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; border-top: 1px dashed #c3decb; padding-top: 12px; margin-top: 6px;">
+                            <strong>Total Amount:</strong>
+                            <strong id="esewa-confirm-total" style="color: #60bb46; font-size: 16px;">Rs. 0</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; border-top: 1px dashed #c3decb; padding-top: 12px;">
+                            <span>eSewa Wallet Balance:</span>
+                            <strong id="esewa-confirm-balance" style="color: #333;">Rs. 0</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; border-top: 1px dashed #c3decb; padding-top: 12px;">
+                            <span>Balance After Payment:</span>
+                            <strong id="esewa-confirm-remaining" style="color: #60bb46; font-weight: 700;">Rs. 0</strong>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <button id="esewa-confirm-btn" class="btn btn-primary" style="background-color: #60bb46; border: none; color: white; padding: 14px; font-weight: 700; font-size: 15px; border-radius: 6px; cursor: pointer; width: 100%;">Confirm Payment</button>
+                        <button id="esewa-cancel-btn" type="button" class="btn btn-secondary" style="background: transparent; border: 1px solid #ccc; color: #888; padding: 10px; border-radius: 6px; font-size: 13px; width: 100%;">Cancel Payment</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Write Review Modal -->
+    <div class="modal-overlay" id="review-modal">
+        <div class="modal-box">
+            <span class="modal-close" onclick="closeReviewModal()">&times;</span>
+            <h3 style="margin-bottom: 15px; text-align: center;">Leave a Review</h3>
+            
+            <form id="review-form" style="display: flex; flex-direction: column; gap: 15px;">
+                <div class="auth-form-group">
+                    <label for="review-rating">Rating (Stars)</label>
+                    <select id="review-rating" required style="width: 100%;">
+                        <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
+                        <option value="4">⭐⭐⭐⭐ (4 - Good)</option>
+                        <option value="3">⭐⭐⭐ (3 - Average)</option>
+                        <option value="2">⭐⭐ (2 - Poor)</option>
+                        <option value="1">⭐ (1 - Terrible)</option>
+                    </select>
+                </div>
+                <div class="auth-form-group">
+                    <label for="review-comment">Review Comments</label>
+                    <textarea id="review-comment" placeholder="Describe your experience with this vehicle and owner..." style="width: 100%; min-height: 100px; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); background-color: var(--bg-main); color: var(--text-main); font-family: inherit;" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="review-submit-btn">Submit Feedback</button>
+            </form>
+        </div>
+    </div>
+
+    <footer id="footer-container"></footer>
+
+    <script type="module" src="js/main.js"></script>
+    <script type="module">
+        import API from './js/api.js';
+        import Auth from './js/auth.js';
+        import { showToast } from './js/main.js';
+
+        // Guard renter access
+        Auth.protectRoute(['renter']);
+
+        const user = Auth.getCurrentUser();
+        document.getElementById('usr-avatar').src = user.avatar;
+        document.getElementById('usr-name').textContent = user.name;
+
+        // Modal closures
+        window.closePaymentModal = () => document.getElementById('dash-payment-modal').classList.remove('active');
+        window.closeReviewModal = () => document.getElementById('review-modal').classList.remove('active');
+
+        let activePayBooking = null;
+        let activeReviewVehicleId = null;
+
+        window.switchDashTab = (tab) => {
+            const bookingsMenu = document.getElementById('menu-bookings');
+            const wishlistMenu = document.getElementById('menu-wishlist');
+            const bookingsContent = document.getElementById('tab-content-bookings');
+            const wishlistContent = document.getElementById('tab-content-wishlist');
+
+            if (tab === 'bookings') {
+                bookingsMenu.classList.add('active');
+                wishlistMenu.classList.remove('active');
+                bookingsContent.style.display = 'block';
+                wishlistContent.style.display = 'none';
+                loadBookings();
+            } else {
+                wishlistMenu.classList.add('active');
+                bookingsMenu.classList.remove('active');
+                wishlistContent.style.display = 'block';
+                bookingsContent.style.display = 'none';
+                loadWishlist();
+            }
+        };
+
+        // Load Bookings Table
+        async function loadBookings() {
+            const tbody = document.getElementById('bookings-table-body');
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Fetching bookings...</td></tr>`;
+
+            try {
+                const bookings = await API.getBookings({ renterId: user.id });
+                if (bookings.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 40px 0;">You haven't made any booking reservations yet. <a href="listing.html" style="color: var(--primary); font-weight: 600;">Rent a Ride</a></td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                bookings.forEach(b => {
+                    const tr = document.createElement('tr');
+                    
+                    // Badges logic
+                    let statusClass = 'pending';
+                    if (b.status === 'approved') statusClass = 'available';
+                    if (b.status === 'cancelled') statusClass = 'unavailable';
+                    
+                    let payClass = 'unavailable';
+                    if (b.paymentStatus === 'paid') payClass = 'available';
+
+                    // Actions logic
+                    let actionBtn = '';
+                    if (b.status === 'pending' && b.paymentStatus === 'pending') {
+                        actionBtn = `
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <button class="btn btn-primary btn-sm pay-now-btn" data-id="${b.id}" data-title="${b.vehicleName}" data-total="${b.totalPrice}" data-dates="${b.startDate} to ${b.endDate}" data-days="${Math.ceil(Math.abs(new Date(b.endDate) - new Date(b.startDate)) / (1000 * 60 * 60 * 24)) + 1}">Pay Now</button>
+                                <a href="booking-details.html?id=${b.id}" class="btn btn-secondary btn-sm">View Details</a>
+                                <button class="btn btn-danger btn-sm delete-booking-btn" data-id="${b.id}" style="padding: 6px 12px; font-size: 12px; font-weight:600;">Cancel</button>
+                            </div>
+                        `;
+                    } else if (b.status === 'completed') {
+                        actionBtn = `
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <button class="btn btn-secondary btn-sm review-now-btn" data-vehicle="${b.vehicleId}">Leave Review</button>
+                                <a href="booking-details.html?id=${b.id}" class="btn btn-secondary btn-sm">View Details</a>
+                            </div>
+                        `;
+                    } else {
+                        actionBtn = `
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <a href="booking-details.html?id=${b.id}" class="btn btn-secondary btn-sm">View Details</a>
+                                ${b.status !== 'cancelled' ? `
+                                    <button class="btn btn-danger btn-sm delete-booking-btn" data-id="${b.id}" style="padding: 6px 12px; font-size: 12px; font-weight:600;">Cancel</button>
+                                ` : ''}
+                            </div>
+                        `;
+                    }
+
+                    tr.innerHTML = `
+                        <td>
+                            <div style="display:flex; align-items:center; gap: 10px;">
+                                <img src="${b.vehicleImage}" style="width: 50px; height: 35px; border-radius:4px; object-fit:cover;">
+                                <div>
+                                    <div style="font-weight: 600;">${b.vehicleName}</div>
+                                    <div style="font-size: 11px; color: var(--text-muted);">${b.vehicleBrand}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-weight: 500;">${b.startDate}</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">to ${b.endDate}</div>
+                        </td>
+                        <td style="font-weight:700; color: var(--primary);">Rs. ${b.totalPrice}</td>
+                        <td><span class="status-pill ${statusClass}">${b.status.toUpperCase()}</span></td>
+                        <td><span class="status-pill ${payClass}">${b.paymentStatus.toUpperCase()}</span></td>
+                        <td>${actionBtn}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Attach Pay Now listeners (eSewa V2 Gateway)
+                tbody.querySelectorAll('.pay-now-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activePayBooking = {
+                            id: btn.dataset.id,
+                            title: btn.dataset.title,
+                            total: btn.dataset.total,
+                            dates: btn.dataset.dates,
+                            days: btn.dataset.days
+                        };
+                        
+                        // Reset to Step 1 (Login View)
+                        document.getElementById('esewa-step-login').style.display = 'block';
+                        document.getElementById('esewa-step-confirm').style.display = 'none';
+                        document.getElementById('esewa-brief-total').textContent = `Rs. ${parseInt(activePayBooking.total).toLocaleString()}`;
+                        
+                        // Clear input fields
+                        document.getElementById('esewa-pay-id').value = '';
+                        document.getElementById('esewa-pay-pin').value = '';
+                        
+                        document.getElementById('dash-payment-modal').classList.add('active');
+                    });
+                });
+
+                // Attach Review Now listeners
+                tbody.querySelectorAll('.review-now-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activeReviewVehicleId = btn.dataset.vehicle;
+                        document.getElementById('review-modal').classList.add('active');
+                    });
+                });
+
+                // Attach Cancel/Delete listeners
+                tbody.querySelectorAll('.delete-booking-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const bookingId = btn.dataset.id;
+                        if (!confirm('Are you sure you want to cancel and delete this vehicle booking?')) return;
+                        
+                        btn.disabled = true;
+                        try {
+                            await API.deleteBooking(bookingId);
+                            showToast('Booking cancelled successfully', 'success');
+                            loadBookings(); // refresh table
+                        } catch(err) {
+                            showToast(err.message || 'Cancellation failed', 'error');
+                            btn.disabled = false;
+                        }
+                    });
+                });
+
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger);">Failed to load bookings from API.</td></tr>`;
+            }
+        }
+
+        // Handle eSewa V2 Gateway Payment Login Form (Step 1)
+        document.getElementById('esewa-login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const esewaId = document.getElementById('esewa-pay-id').value;
+            const pin = document.getElementById('esewa-pay-pin').value;
+            
+            const phoneRegex = /^9\d{9}$/;
+            const pinRegex = /^\d{4}$/;
+            
+            if (!phoneRegex.test(esewaId) || !pinRegex.test(pin)) {
+                showToast("eSewa Login Failed: Invalid Credentials (Phone must be 10 digits starting with 9, PIN must be 4 digits). Booking remains PENDING.", "error");
+                closePaymentModal();
+                loadBookings();
+                return;
+            }
+
+            // Go to Step 2 (Confirmation View)
+            let balance = localStorage.getItem('esewa_balance');
+            if (balance === null) {
+                balance = 100000;
+                localStorage.setItem('esewa_balance', balance);
+            } else {
+                balance = parseFloat(balance);
+            }
+
+            const totalAmt = parseFloat(activePayBooking.total);
+            const remaining = balance - totalAmt;
+
+            document.getElementById('esewa-step-login').style.display = 'none';
+            document.getElementById('esewa-step-confirm').style.display = 'block';
+            document.getElementById('esewa-confirm-vehicle').textContent = activePayBooking.title;
+            document.getElementById('esewa-confirm-dates').textContent = `${activePayBooking.dates} (${activePayBooking.days} days)`;
+            document.getElementById('esewa-confirm-total').textContent = `Rs. ${totalAmt.toLocaleString()}`;
+            document.getElementById('esewa-confirm-balance').textContent = `Rs. ${balance.toLocaleString()}`;
+            
+            const remainingEl = document.getElementById('esewa-confirm-remaining');
+            if (remaining >= 0) {
+                remainingEl.textContent = `Rs. ${remaining.toLocaleString()}`;
+                remainingEl.style.color = '#60bb46';
+                document.getElementById('esewa-confirm-btn').disabled = false;
+            } else {
+                remainingEl.textContent = `Rs. ${remaining.toLocaleString()} (Insufficient Funds)`;
+                remainingEl.style.color = 'var(--danger)';
+                document.getElementById('esewa-confirm-btn').disabled = true;
+            }
+        });
+
+        // Handle eSewa V2 Gateway Payment Confirmation (Step 2)
+        document.getElementById('esewa-confirm-btn').addEventListener('click', async () => {
+            const esewaId = document.getElementById('esewa-pay-id').value;
+            const pin = document.getElementById('esewa-pay-pin').value;
+            const confirmBtn = document.getElementById('esewa-confirm-btn');
+            
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Processing Payment...';
+
+            try {
+                const res = await API.processPayment({
+                    bookingId: activePayBooking.id,
+                    paymentMethod: 'esewa',
+                    amount: activePayBooking.total,
+                    phoneNumber: esewaId,
+                    pin: pin
+                });
+                
+                showToast(`Payment of Rs. ${res.amount} successful via eSewa. Vehicle is APPROVED!`, 'success');
+                closePaymentModal();
+                loadBookings();
+            } catch(err) {
+                showToast(err.message || 'Payment simulation failed', 'error');
+            } finally {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = 'Confirm Payment';
+            }
+        });
+
+        // Handle eSewa Cancel Payment
+        document.getElementById('esewa-cancel-btn').addEventListener('click', () => {
+            closePaymentModal();
+            showToast("Payment cancelled. Booking remains PENDING.", "warning");
+        });
+
+        // Handle Review Submission
+        document.getElementById('review-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const rating = document.getElementById('review-rating').value;
+            const comment = document.getElementById('review-comment').value;
+
+            const submitBtn = document.getElementById('review-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting Feedback...';
+
+            try {
+                await API.submitReview({
+                    vehicleId: activeReviewVehicleId,
+                    userId: user.id,
+                    rating: rating,
+                    comment: comment
+                });
+                
+                showToast('Thank you! Review published and rating recalculated.', 'success');
+                
+                // Clear fields
+                document.getElementById('review-comment').value = '';
+                closeReviewModal();
+                loadBookings();
+            } catch(err) {
+                showToast(err.message || 'Failed to submit review', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Feedback';
+            }
+        });
+
+        // Load Wishlist Panel
+        async function loadWishlist() {
+            const grid = document.getElementById('wishlist-grid');
+            grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Fetching wishlist...</div>`;
+
+            try {
+                const wishlist = await API.getWishlist(user.id);
+                if (wishlist.length === 0) {
+                    grid.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 40px 0; color: var(--text-muted);">
+                            <span>❤️</span>
+                            <h3 style="margin-top:10px;">Your wishlist is empty</h3>
+                            <p style="font-size:13px; margin-top:5px;"><a href="listing.html" style="color:var(--primary); font-weight:600;">Browse vehicles</a> to add favorites.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = '';
+                wishlist.forEach(v => {
+                    const card = document.createElement('div');
+                    card.className = 'vehicle-card';
+                    card.innerHTML = `
+                        <div class="vehicle-img-wrapper">
+                            <img class="vehicle-img" src="${v.image}" alt="${v.name}">
+                            <button class="wishlist-btn active" data-id="${v.id}">❤️</button>
+                        </div>
+                        <div class="vehicle-info">
+                            <span class="vehicle-type-badge">${v.type}</span>
+                            <h3 class="vehicle-title">${v.name}</h3>
+                            <div class="vehicle-rating">⭐ ${v.rating.toFixed(1)}</div>
+                            <div class="vehicle-specs">
+                                <div class="spec-item">⛽ ${v.specifications.fuel}</div>
+                                <div class="spec-item">📍 ${v.location}</div>
+                            </div>
+                            <div class="vehicle-footer">
+                                <div class="vehicle-price"><strong>Rs. ${v.pricePerDay}</strong>/day</div>
+                                <a href="details.html?id=${v.id}" class="btn btn-primary btn-sm">Book</a>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                // Attach remove click handler
+                grid.querySelectorAll('.wishlist-btn').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        e.preventDefault();
+                        const vehicleId = btn.dataset.id;
+                        try {
+                            const res = await API.toggleWishlist(user.id, vehicleId);
+                            showToast(res.message, 'success');
+                            loadWishlist(); // refresh panel
+                        } catch(err) {
+                            showToast('Failed to remove item', 'error');
+                        }
+                    });
+                });
+
+            } catch (err) {
+                grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--danger);">Failed to load wishlist.</div>`;
+            }
+        }
+
+        // Initialize view
+        loadBookings();
+    </script>
+</body>
+</html>

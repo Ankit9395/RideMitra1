@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ride Mitra | Premium Vehicle Sharing in Nepal</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header id="header-container"></header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <h1>Find Your Perfect Match <br><span>Rent Cars, Bikes & Scooters</span></h1>
+                <p>Compare and book vehicles directly from verified local owners in Kathmandu, Pokhara, Lalitpur and beyond. Zero hidden fees. Safe and insured rides.</p>
+                
+                <form id="hero-search-form" class="search-widget">
+                    <div class="search-field">
+                        <label for="search-location">Location</label>
+                        <select id="search-location">
+                            <option value="">Select Location</option>
+                            <option value="Kathmandu">Kathmandu</option>
+                            <option value="Pokhara">Pokhara</option>
+                            <option value="Lalitpur">Lalitpur</option>
+                        </select>
+                    </div>
+                    <div class="search-field">
+                        <label for="search-type">Vehicle Type</label>
+                        <select id="search-type">
+                            <option value="all">All Types</option>
+                            <option value="car">Cars</option>
+                            <option value="bike">Bikes</option>
+                            <option value="scooter">Scooters</option>
+                        </select>
+                    </div>
+                    <div class="search-field">
+                        <label for="search-start">Start Date</label>
+                        <input type="date" id="search-start">
+                    </div>
+                    <div class="search-field">
+                        <label for="search-end">End Date</label>
+                        <input type="date" id="search-end">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Find Ride</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Categories Section -->
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Explore by Category</h2>
+                    <p>Choose the vehicle that suits your journey type</p>
+                </div>
+                <div class="grid-3">
+                    <div class="cat-card" onclick="window.location.href='listing.html?type=car'">
+                        <div class="cat-icon">🚗</div>
+                        <h3>Cars</h3>
+                        <p>Comfortable sedans, hatchbacks, and rugged SUVs for family trips and business.</p>
+                    </div>
+                    <div class="cat-card" onclick="window.location.href='listing.html?type=bike'">
+                        <div class="cat-icon">🏍️</div>
+                        <h3>Bikes</h3>
+                        <p>Cruisers, dirt bikes, and commuter street bikes for weekend tours and speed.</p>
+                    </div>
+                    <div class="cat-card" onclick="window.location.href='listing.html?type=scooter'">
+                        <div class="cat-icon">🛵</div>
+                        <h3>Scooters</h3>
+                        <p>Nimble, automatic scooters for beating city traffic and quick errands.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Section -->
+        <section class="section" style="background-color: var(--bg-card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Featured Rides</h2>
+                    <p>Check out our top-rated, popular vehicles in high demand</p>
+                </div>
+                
+                <div class="grid-3" id="featured-vehicles-container">
+                    <!-- Dynamic rendering via JS API -->
+                    <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">
+                        Loading featured rides...
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 40px;">
+                    <a href="listing.html" class="btn btn-secondary btn-lg">View All Vehicles</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- How it works -->
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>How It Works</h2>
+                    <p>Simple 3-step process to get behind the handlebars or wheel</p>
+                </div>
+                <div class="grid-3" style="text-align: center;">
+                    <div>
+                        <div style="font-size: 48px; margin-bottom: 15px;">🔍</div>
+                        <h3 style="margin-bottom: 10px;">1. Find Your Ride</h3>
+                        <p style="color: var(--text-muted); font-size: 14px;">Browse cars and bikes by location, date, price, and fuel type. Read reviews from past renters.</p>
+                    </div>
+                    <div>
+                        <div style="font-size: 48px; margin-bottom: 15px;">💳</div>
+                        <h3 style="margin-bottom: 10px;">2. Pay & Book</h3>
+                        <p style="color: var(--text-muted); font-size: 14px;">Book securely on our platform using eSewa simulation. The host gets notified instantly.</p>
+                    </div>
+                    <div>
+                        <div style="font-size: 48px; margin-bottom: 15px;">🔑</div>
+                        <h3 style="margin-bottom: 10px;">3. Collect & Ride</h3>
+                        <p style="color: var(--text-muted); font-size: 14px;">Coordinate pickup with the owner, inspect the vehicle, get the keys, and start your adventure!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Owner Promo -->
+        <section class="section" style="background: linear-gradient(135deg, rgba(99,102,241,0.05) 0%, rgba(236,72,153,0.05) 100%); border-top: 1px solid var(--border);">
+            <div class="container" style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center;">
+                <div>
+                    <h2 style="font-size: 36px; font-weight: 800; margin-bottom: 20px;">Earn Money Sharing Your Car or Bike</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 30px; font-size: 16px;">Turn your idle vehicle into an asset. List your vehicle on Ride Mitra and start earning passive income. Set your own prices, schedule availability, and approve renters you feel comfortable with.</p>
+                    <a href="login.html?tab=register&role=owner" class="btn btn-primary btn-lg">Become an Owner</a>
+                </div>
+                <div style="text-align: center;">
+                    <span style="font-size: 140px; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));">🏍️</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="footer-container"></footer>
+
+    <script type="module" src="js/main.js"></script>
+    <script type="module">
+        import API from './js/api.js';
+        import Auth from './js/auth.js';
+
+        // Set date inputs boundaries
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('search-start').min = today;
+        document.getElementById('search-end').min = today;
+
+        document.getElementById('hero-search-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const location = document.getElementById('search-location').value;
+            const type = document.getElementById('search-type').value;
+            const start = document.getElementById('search-start').value;
+            const end = document.getElementById('search-end').value;
+
+            const params = new URLSearchParams();
+            if (location) params.append('location', location);
+            if (type !== 'all') params.append('type', type);
+            if (start) params.append('startDate', start);
+            if (end) params.append('endDate', end);
+
+            window.location.href = `listing.html?${params.toString()}`;
+        });
+
+        // Fetch Featured Vehicles
+        async function loadFeaturedVehicles() {
+            const container = document.getElementById('featured-vehicles-container');
+            try {
+                // Fetch all vehicles
+                const vehicles = await API.getVehicles();
+                if (vehicles.length === 0) {
+                    container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">No vehicles listed yet. Be the first to list!</div>`;
+                    return;
+                }
+
+                // Slice to show first 3
+                const featured = vehicles.slice(0, 3);
+                container.innerHTML = '';
+                
+                // Fetch user wishlist if logged in
+                let wishlistIds = [];
+                const user = Auth.getCurrentUser();
+                if (user) {
+                    try {
+                        const wishlist = await API.getWishlist(user.id);
+                        wishlistIds = wishlist.map(v => v.id);
+                    } catch(err) {
+                        console.error('Error fetching wishlist', err);
+                    }
+                }
+
+                featured.forEach(v => {
+                    const isWish = wishlistIds.includes(v.id);
+                    const card = document.createElement('div');
+                    card.className = 'vehicle-card';
+                    card.innerHTML = `
+                        <div class="vehicle-img-wrapper">
+                            <img class="vehicle-img" src="${v.image}" alt="${v.name}">
+                            <button class="wishlist-btn ${isWish ? 'active' : ''}" data-id="${v.id}" title="${isWish ? 'Remove from Wishlist' : 'Add to Wishlist'}">
+                                ${isWish ? '❤️' : '🤍'}
+                            </button>
+                        </div>
+                        <div class="vehicle-info">
+                            <span class="vehicle-type-badge">${v.type}</span>
+                            <h3 class="vehicle-title">${v.name}</h3>
+                            <div class="vehicle-rating">
+                                ⭐ ${v.rating.toFixed(1)} <span>(Verified Owner)</span>
+                            </div>
+                            <div class="vehicle-specs">
+                                <div class="spec-item">⛽ ${v.specifications.fuel}</div>
+                                <div class="spec-item">⚙️ ${v.specifications.transmission}</div>
+                                <div class="spec-item">📍 ${v.location}</div>
+                                <div class="spec-item">⚡ ${v.specifications.mileage || 'Good'}</div>
+                            </div>
+                            <div class="vehicle-footer">
+                                <div class="vehicle-price">
+                                    <strong>Rs. ${v.pricePerDay}</strong> / day
+                                </div>
+                                <a href="details.html?id=${v.id}" class="btn btn-primary btn-sm">Book Now</a>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                // Attach wishlist event listeners
+                container.querySelectorAll('.wishlist-btn').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        
+                        const user = Auth.getCurrentUser();
+                        if (!user) {
+                            showToast('Please login to manage wishlist', 'error');
+                            setTimeout(() => {
+                                window.location.href = 'login.html';
+                            }, 1000);
+                            return;
+                        }
+
+                        const vehicleId = btn.dataset.id;
+                        try {
+                            const res = await API.toggleWishlist(user.id, vehicleId);
+                            btn.classList.toggle('active', res.inWishlist);
+                            btn.innerHTML = res.inWishlist ? '❤️' : '🤍';
+                            showToast(res.message, 'success');
+                        } catch(err) {
+                            showToast('Wishlist toggle failed', 'error');
+                        }
+                    });
+                });
+
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--danger);">Failed to load vehicles from database. Please make sure database is running.</div>`;
+            }
+        }
+
+        loadFeaturedVehicles();
+    </script>
+</body>
+</html>
